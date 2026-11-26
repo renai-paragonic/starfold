@@ -1,11 +1,13 @@
 import type { Db } from '../../db/index.js';
 import { addCommand, deleteCommand, listCommands, updateCommand } from '../../db/commands.js';
 import { getEventResponse, setEventEnabled, setEventTemplate } from '../../db/events.js';
+import { deleteAlert, getAlert, listAlerts, setAlert } from '../../db/alerts.js';
+import { mediaKind, type AlertDeps } from '../alerts/alerts.js';
 import type { ChatMessage } from '../chat.js';
 import { EVENT_TYPES, type EventType } from '../events/handlers.js';
 import { allows, parsePermission, type Permission } from './permissions.js';
 
-export type BuiltinContext = { db: Db; msg: ChatMessage; args: string[]; level: Permission };
+export type BuiltinContext = { db: Db; msg: ChatMessage; args: string[]; level: Permission; alerts: AlertDeps };
 
 export type Builtin = {
   permission: Permission;
@@ -40,6 +42,20 @@ const isEventType = (s: string | undefined): s is EventType => EVENT_TYPES.inclu
 
 function checkName(name: string): string | null {
   return Object.hasOwn(builtins, name) ? `!${name} is a built-in command.` : null;
+}
+
+const ALERT_USAGE =
+  'Usage: !setalert [-vol=0-100] [-ms=milliseconds] image|- sound|- Reward Title (- for none; the title goes last)';
+const MAX_ALERT_MS = 60_000;
+
+// One media argument: '-' for none, else a bare file name of the right kind
+// that is in the media folder.
+function checkMedia(arg: string, kind: 'image' | 'sound', alerts: AlertDeps): { name: string | null; error?: string } {
+  if (arg === '-') return { name: null };
+  const what = kind === 'image' ? 'an image (.gif .png .webp .apng)' : 'a sound (.mp3 .ogg .wav)';
+  if (mediaKind(arg) !== kind) return { name: null, error: `${arg} isn't ${what}.` };
+  if (!alerts.mediaExists(arg)) return { name: null, error: `${arg} isn't in the media folder.` };
+  return { name: arg };
 }
 
 export const builtins: Record<string, Builtin> = {
@@ -121,6 +137,72 @@ export const builtins: Record<string, Builtin> = {
       if (toggle !== 'on' && toggle !== 'off') return usage;
       setEventEnabled(db, type, toggle === 'on');
       return `Turned the ${type} message ${toggle}.`;
+    },
+  },
+
+  // !setalert [-vol=N] [-ms=N] image|- sound|- Reward Title
+  setalert: {
+    permission: 'moderator',
+    cooldownS: 0,
+    run({ db, args, alerts }) {
+      let volume = 100;
+      let durationMs = 5000;
+      let i = 0;
+      for (; i < args.length && /^-\w/.test(args[i]!); i++) {
+        const [key, value = ''] = args[i]!.slice(1).split('=', 2);
+        if (key === 'vol' && /^\d+$/.test(value) && Number(value) <= 100) volume = Number(value);
+        else if (key === 'ms' && /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= MAX_ALERT_MS) {
+          durationMs = Number(value);
+        } else return `Unknown option ${args[i]}. Options: -vol=0-100 -ms=1-${MAX_ALERT_MS}`;
+      }
+      const [imageArg, soundArg, ...titleWords] = args.slice(i);
+      const rewardTitle = titleWords.join(' ');
+      if (!imageArg || !soundArg || !rewardTitle) return ALERT_USAGE;
+      if (imageArg === '-' && soundArg === '-') return 'An alert needs an image, a sound, or both.';
+      const image = checkMedia(imageArg, 'image', alerts);
+      if (image.error) return image.error;
+      const sound = checkMedia(soundArg, 'sound', alerts);
+      if (sound.error) return sound.error;
+      const replaced = setAlert(db, { rewardTitle, image: image.name, sound: sound.name, volume, durationMs });
+      return `${replaced ? 'Updated' : 'Added'} the alert for ${rewardTitle}.`;
+    },
+  },
+
+  delalert: {
+    permission: 'moderator',
+    cooldownS: 0,
+    run({ db, args }) {
+      const rewardTitle = args.join(' ');
+      if (!rewardTitle) return 'Usage: !delalert Reward Title';
+      return deleteAlert(db, rewardTitle) ? `Deleted the alert for ${rewardTitle}.` : `No alert for ${rewardTitle}.`;
+    },
+  },
+
+  alerts: {
+    permission: 'moderator',
+    cooldownS: 0,
+    run({ db }) {
+      const all = listAlerts(db);
+      if (all.length === 0) return 'No alerts yet. Add one with !setalert.';
+      const describe = (a: (typeof all)[number]) =>
+        `${a.rewardTitle} (${[a.image, a.sound].filter(Boolean).join(' + ')}, vol ${a.volume}${a.sound ? '' : `, ${a.durationMs}ms`})`;
+      return `Alerts: ${all.map(describe).join('; ')}`;
+    },
+  },
+
+  // Plays an alert on the overlays without a redeem, for tuning volume and timing.
+  testalert: {
+    permission: 'moderator',
+    cooldownS: 0,
+    run({ db, args, alerts }) {
+      const rewardTitle = args.join(' ');
+      if (!rewardTitle) return 'Usage: !testalert Reward Title';
+      const alert = getAlert(db, rewardTitle);
+      if (!alert) return `No alert for ${rewardTitle}.`;
+      const reached = alerts.hub.broadcast(alert);
+      return reached === 0
+        ? `No overlay is connected, so the ${alert.rewardTitle} alert went nowhere.`
+        : `Playing the ${alert.rewardTitle} alert on ${reached} overlay${reached === 1 ? '' : 's'}.`;
     },
   },
 

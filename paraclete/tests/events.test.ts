@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { createAlertHub } from '../src/core/alerts/alerts.js';
 import type { ChatMessage } from '../src/core/chat.js';
 import { createCommandHandler } from '../src/core/commands/registry.js';
 import type { LiveData } from '../src/core/commands/templates.js';
@@ -82,7 +83,7 @@ describe('event message commands', () => {
   let chat: (text: string, badges?: Record<string, string>) => Promise<string[]>;
 
   beforeEach(() => {
-    const handle = createCommandHandler({ db, live });
+    const handle = createCommandHandler({ db, live, alerts: { hub: createAlertHub(), mediaExists: () => true } });
     chat = async (text, badges = MOD) => {
       const msg: ChatMessage = {
         id: 'm',

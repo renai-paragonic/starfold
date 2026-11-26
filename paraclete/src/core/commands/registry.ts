@@ -1,4 +1,5 @@
 import type { Db } from '../../db/index.js';
+import type { AlertDeps } from '../alerts/alerts.js';
 import { getCommand, recordUse } from '../../db/commands.js';
 import { MAX_MESSAGE_LENGTH, type ChatMessage, type Reply } from '../chat.js';
 import { builtins } from './builtins.js';
@@ -33,7 +34,13 @@ export class Cooldowns {
   }
 }
 
-export function createCommandHandler(deps: { db: Db; live: LiveData; now?: () => number; random?: () => number }) {
+export function createCommandHandler(deps: {
+  db: Db;
+  live: LiveData;
+  alerts: AlertDeps;
+  now?: () => number;
+  random?: () => number;
+}) {
   const cooldowns = new Cooldowns(deps.now);
 
   return async (msg: ChatMessage, reply: Reply): Promise<void> => {
@@ -53,7 +60,7 @@ export function createCommandHandler(deps: { db: Db; live: LiveData; now?: () =>
 
     let text: string | null;
     if (builtin) {
-      text = builtin.run({ db: deps.db, msg, args, level });
+      text = builtin.run({ db: deps.db, msg, args, level, alerts: deps.alerts });
     } else {
       const count = recordUse(deps.db, name);
       const target = args[0]?.replace(/^@/, '');

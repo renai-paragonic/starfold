@@ -37,4 +37,16 @@ export const migrations: string[] = [
     ('raid',   '{user} is raiding with {viewers} viewers! Welcome, raiders!'),
     ('redeem', '{user} redeemed {reward}!');
   `,
+  `
+  -- Redeem alerts for the OBS overlay, keyed by the reward's title.
+  -- image and sound are bare file names in MEDIA_DIR; either may be NULL.
+  CREATE TABLE reward_alerts (
+    reward_title TEXT PRIMARY KEY COLLATE NOCASE,
+    image        TEXT,
+    sound        TEXT,
+    volume       INTEGER NOT NULL DEFAULT 100 CHECK (volume BETWEEN 0 AND 100),
+    duration_ms  INTEGER NOT NULL DEFAULT 5000,
+    CHECK (image IS NOT NULL OR sound IS NOT NULL)
+  );
+  `,
 ];

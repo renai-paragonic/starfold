@@ -5,6 +5,7 @@ const base = {
   TWITCH_CLIENT_ID: 'id',
   TWITCH_CLIENT_SECRET: 'secret',
   TWITCH_CHANNEL: 'MyChannel',
+  OVERLAY_KEY: 'k'.repeat(32),
 };
 
 describe('loadConfig', () => {
@@ -16,6 +17,9 @@ describe('loadConfig', () => {
       dbPath: './data/paraclete.db',
       logLevel: 'info',
       chatRateLimit: 20,
+      overlayPort: 8787,
+      overlayKey: 'k'.repeat(32),
+      mediaDir: './media',
     });
   });
 
@@ -28,6 +32,12 @@ describe('loadConfig', () => {
 
   it('names missing variables in the error', () => {
     expect(() => loadConfig({ TWITCH_CLIENT_ID: 'id' })).toThrow(/TWITCH_CLIENT_SECRET/);
+  });
+
+  it('requires a long overlay key', () => {
+    const { OVERLAY_KEY: _, ...noKey } = base;
+    expect(() => loadConfig(noKey)).toThrow(/OVERLAY_KEY/);
+    expect(() => loadConfig({ ...base, OVERLAY_KEY: 'short' })).toThrow(/at least 32/);
   });
 
   it('rejects an unknown log level', () => {

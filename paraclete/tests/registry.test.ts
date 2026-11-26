@@ -3,6 +3,7 @@ import type { ChatMessage } from '../src/core/chat.js';
 import { levelOf, parsePermission } from '../src/core/commands/permissions.js';
 import { createCommandHandler, parseCommand, USER_COOLDOWN_S } from '../src/core/commands/registry.js';
 import type { LiveData } from '../src/core/commands/templates.js';
+import { createAlertHub } from '../src/core/alerts/alerts.js';
 import { addCommand, getCommand, updateCommand } from '../src/db/commands.js';
 import { openDb, type Db } from '../src/db/index.js';
 
@@ -26,7 +27,13 @@ let run: (text: string, badges?: Record<string, string>, userId?: string) => Pro
 beforeEach(() => {
   db = openDb(':memory:');
   now = 1_000_000;
-  const handle = createCommandHandler({ db, live, now: () => now, random: () => 0 });
+  const handle = createCommandHandler({
+    db,
+    live,
+    alerts: { hub: createAlertHub(), mediaExists: () => true },
+    now: () => now,
+    random: () => 0,
+  });
   run = async (text, badges = VIEWER, userId = 'u1') => {
     const msg: ChatMessage = {
       id: 'm',
@@ -169,7 +176,7 @@ describe('management builtins', () => {
 
     expect(await run('!commands', VIEWER)).toEqual(['Commands: !commands !hello !ping']);
     expect(await run('!commands', MOD, 'u2')).toEqual([
-      'Commands: !addcmd !commands !delcmd !editcmd !eventmsg !hello !modonly !ping !seteventmsg',
+      'Commands: !addcmd !alerts !commands !delalert !delcmd !editcmd !eventmsg !hello !modonly !ping !setalert !seteventmsg !testalert',
     ]);
   });
 });
