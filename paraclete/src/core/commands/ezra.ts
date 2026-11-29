@@ -1,6 +1,14 @@
 import type { Db } from '../../db/index.js';
-import { latestNote, strongsEntry, strongsNoteCount, strongsWords, type StrongsEntry } from '../../ezra/db.js';
-import { noteLink, strongsLink } from '../../ezra/links.js';
+import {
+  latestNote,
+  publicTag,
+  searchCount,
+  strongsEntry,
+  strongsNoteCount,
+  strongsWords,
+  type StrongsEntry,
+} from '../../ezra/db.js';
+import { noteLink, searchLink, strongsLink, tagLink } from '../../ezra/links.js';
 import { indexWords, matchWord, normalizeStrongs, type WordIndex } from '../../ezra/strongs.js';
 import { MAX_MESSAGE_LENGTH } from '../chat.js';
 import type { Builtin } from './builtins.js';
@@ -10,6 +18,7 @@ import type { Builtin } from './builtins.js';
 export type EzraDeps = { db: Db | null; url: string; onError: (err: unknown) => void };
 
 const NOT_CONNECTED = "Ezra isn't connected right now.";
+const MAX_SEARCH_WORDS = 10; // NoteSearch.MaxWords in Ezra
 
 function lookup(ezra: EzraDeps | undefined, answer: (db: Db, url: string) => string): string {
   if (!ezra?.db) return NOT_CONNECTED;
@@ -89,6 +98,40 @@ export const ezraBuiltins: Record<string, Builtin> = {
         }
         const list = matches.map((m) => `${m.id} ${m.transliteration}`).join(', ');
         return `${query}: ${list}. Try !strongs ${matches[0]!.id}`;
+      });
+    },
+  },
+
+  // !tag grace: public notes with a tag. Chat splits on whitespace, so the
+  // joined words match Ezra's tag names (trimmed, single-spaced).
+  tag: {
+    permission: 'everyone',
+    cooldownS: 10,
+    run: ({ ezra, args }) => {
+      const name = args.join(' ').normalize('NFC');
+      if (!name) return 'Usage: !tag name';
+      return lookup(ezra, (db, url) => {
+        const tag = publicTag(db, name);
+        return tag ? `${plural(tag.notes, 'note')} tagged ${tag.name}: ${tagLink(url, tag.name)}` : `No notes tagged ${name} yet.`;
+      });
+    },
+  },
+
+  // !search living water: public notes with every word in the title, body
+  // or a tag, as Ezra's search box. Ezra uses at most 10 distinct words.
+  search: {
+    permission: 'everyone',
+    cooldownS: 10,
+    run: ({ ezra, args }) => {
+      // Distinct, ignoring case; the first spelling wins, as in Ezra.
+      const words = args.filter((w, i) => args.findIndex((x) => x.toLowerCase() === w.toLowerCase()) === i);
+      words.splice(MAX_SEARCH_WORDS);
+      if (words.length === 0) return 'Usage: !search words';
+      const q = words.join(' ');
+      const shown = fit(q, 60);
+      return lookup(ezra, (db, url) => {
+        const n = searchCount(db, words);
+        return n > 0 ? `${plural(n, 'note')} match "${shown}": ${searchLink(url, q)}` : `No notes match "${shown}".`;
       });
     },
   },

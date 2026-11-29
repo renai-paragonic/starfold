@@ -82,3 +82,12 @@ export function addStrongs(db: DatabaseSync, e: FixtureStrongs): void {
 export function tagStrongs(db: DatabaseSync, noteId: number, strongsId: string): void {
   db.prepare('INSERT INTO ezra_note_strongs (note_id, strongs_id) VALUES (?, ?)').run(noteId, strongsId);
 }
+
+// Tags a note, creating the tag (with this casing) if it's new.
+export function tagNote(db: DatabaseSync, noteId: number, name: string): void {
+  db.prepare('INSERT INTO ezra_tags (name) SELECT ? WHERE NOT EXISTS (SELECT 1 FROM ezra_tags WHERE name = ?)').run(
+    name,
+    name,
+  );
+  db.prepare('INSERT INTO ezra_note_tags (note_id, tag_id) SELECT ?, id FROM ezra_tags WHERE name = ?').run(noteId, name);
+}

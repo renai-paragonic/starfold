@@ -65,3 +65,37 @@ export function strongsNoteCount(db: Db, id: string): number {
     .get(id) as { n: number };
   return row.n;
 }
+
+// A tag (matched case-insensitively, as its column is NOCASE) and how many
+// public notes carry it. Undefined when no public note does, so tags used
+// only on private notes stay hidden, as on the site.
+export function publicTag(db: Db, name: string): { name: string; notes: number } | undefined {
+  const row = db
+    .prepare(
+      `SELECT t.name AS name, COUNT(*) AS notes FROM ezra_tags t
+       JOIN ezra_note_tags nt ON nt.tag_id = t.id
+       JOIN ezra_notes n ON n.id = nt.note_id AND n.is_public = 1
+       WHERE t.name = ? GROUP BY t.id`,
+    )
+    .get(name) as { name: string; notes: number } | undefined;
+  return row;
+}
+
+// Public notes whose title, body or a tag contains every word, like Ezra's
+// search box (Models/Ezra/NoteSearch.cs). LIKE ignores ASCII case.
+export function searchCount(db: Db, words: string[]): number {
+  const like = (column: string) => `${column} LIKE ? ESCAPE '\\'`;
+  const perWord = `(${like('n.title')} OR ${like('n.body_md')} OR EXISTS (
+    SELECT 1 FROM ezra_note_tags nt JOIN ezra_tags t ON t.id = nt.tag_id
+    WHERE nt.note_id = n.id AND ${like('t.name')}))`;
+  const where = ['n.is_public = 1', ...words.map(() => perWord)].join(' AND ');
+  const params = words.flatMap((w) => {
+    const pattern = `%${escapeLike(w)}%`;
+    return [pattern, pattern, pattern];
+  });
+  const row = db.prepare(`SELECT COUNT(*) AS n FROM ezra_notes n WHERE ${where}`).get(...params) as { n: number };
+  return row.n;
+}
+
+// "100%_done" -> "100\%\_done", so % and _ match themselves.
+const escapeLike = (word: string) => word.replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');

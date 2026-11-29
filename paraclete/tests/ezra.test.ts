@@ -10,7 +10,7 @@ import { createCommandHandler } from '../src/core/commands/registry.js';
 import type { LiveData } from '../src/core/commands/templates.js';
 import { openDb } from '../src/db/index.js';
 import { openEzra } from '../src/ezra/db.js';
-import { addNote, addStrongs, EZRA_SCHEMA, tagStrongs } from './ezra-fixture.js';
+import { addNote, addStrongs, EZRA_SCHEMA, tagNote, tagStrongs } from './ezra-fixture.js';
 
 const URL = 'https://example.test/ezra';
 
@@ -183,5 +183,54 @@ describe('!strongs', () => {
     expect(await chat('!strongs G26', { db: null, url: URL, onError: () => {} })).toEqual([
       "Ezra isn't connected right now.",
     ]);
+  });
+});
+
+describe('!tag', () => {
+  it('counts the public notes with a tag, ignoring case', async () => {
+    const a = addNote(ezraDb, { title: 'A', isPublic: true, updatedAt: '2026-11-01' });
+    const b = addNote(ezraDb, { title: 'B', isPublic: true, updatedAt: '2026-11-02' });
+    const c = addNote(ezraDb, { title: 'C', isPublic: false, updatedAt: '2026-11-03' });
+    for (const id of [a, b, c]) tagNote(ezraDb, id, 'Sermon Prep');
+    expect(await chat('!tag sermon   prep')).toEqual([`2 notes tagged Sermon Prep: ${URL}/tags/Sermon%20Prep`]);
+  });
+
+  it('hides a tag used only on private notes', async () => {
+    tagNote(ezraDb, addNote(ezraDb, { title: 'Secret', isPublic: false, updatedAt: '2026-11-03' }), 'secret');
+    expect(await chat('!tag secret')).toEqual(['No notes tagged secret yet.']);
+    expect(await chat('!tag nothing')).toEqual(['No notes tagged nothing yet.']);
+    expect(await chat('!tag')).toEqual(['Usage: !tag name']);
+  });
+});
+
+describe('!search', () => {
+  beforeEach(() => {
+    const well = addNote(ezraDb, { title: 'Jacob’s well', isPublic: true, updatedAt: '2026-11-01', body: 'Living WATER in John 4' });
+    tagNote(ezraDb, well, 'gospel');
+    addNote(ezraDb, { title: 'Rivers', isPublic: true, updatedAt: '2026-11-02', body: 'living water flows' });
+    addNote(ezraDb, { title: 'Draft', isPublic: false, updatedAt: '2026-11-03', body: 'living water draft' });
+    addNote(ezraDb, { title: 'Percent', isPublic: true, updatedAt: '2026-11-04', body: '100% sure, snake_case' });
+  });
+
+  it('counts public notes with every word in the title, body or a tag', async () => {
+    expect(await chat('!search living water')).toEqual([
+      `2 notes match "living water": ${URL}/search?q=living%20water`,
+    ]);
+    expect(await chat('!search water gospel')).toEqual([`1 note match "water gospel": ${URL}/search?q=water%20gospel`]);
+    expect(await chat('!search jacob')).toHaveLength(1);
+    expect(await chat('!search draft')).toEqual(['No notes match "draft".']);
+  });
+
+  it('treats % and _ as plain characters', async () => {
+    expect(await chat('!search 100%')).toEqual([`1 note match "100%": ${URL}/search?q=100%25`]);
+    expect(await chat('!search 0%s')).toEqual(['No notes match "0%s".']); // % as a wildcard would match "0% s"
+    expect(await chat('!search n_k')).toEqual(['No notes match "n_k".']); // _ as a wildcard would match "snake"
+  });
+
+  it('uses at most 10 distinct words', async () => {
+    const words = 'living Living water w1 w2 w3 w4 w5 w6 w7 w8 w9 w10'.split(' ');
+    const [reply] = await chat(`!search ${words.join(' ')}`);
+    expect(reply).toBe('No notes match "living water w1 w2 w3 w4 w5 w6 w7 w8".');
+    expect(await chat('!search')).toEqual(['Usage: !search words']);
   });
 });
