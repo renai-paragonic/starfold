@@ -49,4 +49,15 @@ export const migrations: string[] = [
     CHECK (image IS NOT NULL OR sound IS NOT NULL)
   );
   `,
+  `
+  -- Overlay alerts for stream events, one per event type. Same columns as reward_alerts.
+  CREATE TABLE event_alerts (
+    event_type  TEXT PRIMARY KEY CHECK (event_type IN ('follow', 'sub', 'resub', 'gift', 'raid')),
+    image       TEXT,
+    sound       TEXT,
+    volume      INTEGER NOT NULL DEFAULT 100 CHECK (volume BETWEEN 0 AND 100),
+    duration_ms INTEGER NOT NULL DEFAULT 5000,
+    CHECK (image IS NOT NULL OR sound IS NOT NULL)
+  );
+  `,
 ];

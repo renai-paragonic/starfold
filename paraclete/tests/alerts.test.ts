@@ -3,7 +3,16 @@ import { createAlertHandler, createAlertHub, mediaKind, type Alert } from '../sr
 import type { ChatMessage } from '../src/core/chat.js';
 import { createCommandHandler } from '../src/core/commands/registry.js';
 import type { LiveData } from '../src/core/commands/templates.js';
-import { deleteAlert, getAlert, listAlerts, setAlert } from '../src/db/alerts.js';
+import {
+  deleteAlert,
+  deleteEventAlert,
+  getAlert,
+  getEventAlert,
+  listAlerts,
+  listEventAlerts,
+  setAlert,
+  setEventAlert,
+} from '../src/db/alerts.js';
 import { openDb, type Db } from '../src/db/index.js';
 
 const live = {} as LiveData; // the alert commands never render templates
@@ -133,11 +142,17 @@ describe('!setalert', () => {
 
 describe('!alerts, !delalert and !testalert', () => {
   it('lists the alerts', async () => {
-    expect(await chat('!alerts')).toEqual(['No alerts yet. Add one with !setalert.']);
+    expect(await chat('!alerts')).toEqual(['No alerts yet. Add one with !setalert or !seteventalert.']);
     await chat('!setalert -vol=80 dance.gif airhorn.mp3 Hydrate');
     await chat('!setalert -ms=3000 dance.gif - Stretch');
     expect(await chat('!alerts')).toEqual([
-      'Alerts: Hydrate (dance.gif + airhorn.mp3, vol 80); Stretch (dance.gif, vol 100, 3000ms)',
+      'Redeem alerts: Hydrate (dance.gif + airhorn.mp3, vol 80); Stretch (dance.gif, vol 100, 3000ms).',
+    ]);
+    await chat('!seteventalert raid - airhorn.mp3');
+    await chat('!seteventalert follow -vol=60 dance.gif chime.ogg');
+    expect(await chat('!alerts')).toEqual([
+      'Event alerts: follow (dance.gif + chime.ogg, vol 60); raid (airhorn.mp3, vol 100). ' +
+        'Redeem alerts: Hydrate (dance.gif + airhorn.mp3, vol 80); Stretch (dance.gif, vol 100, 3000ms).',
     ]);
   });
 
@@ -158,7 +173,82 @@ describe('!alerts, !delalert and !testalert', () => {
     expect(played).toHaveLength(3);
     expect(played[0]).toMatchObject({ image: 'dance.gif', sound: 'airhorn.mp3', volume: 30, durationMs: 5000 });
     expect(await chat('!testalert Nope')).toEqual(['No alert for Nope.']);
-    expect(await chat('!testalert')).toEqual(['Usage: !testalert Reward Title']);
+    expect(await chat('!testalert')).toEqual([
+      'Usage: !testalert <follow|sub|resub|gift|raid> or !testalert Reward Title',
+    ]);
+  });
+
+  it('plays an event alert by event name, ahead of a reward with that title', async () => {
+    await chat('!setalert dance.gif - Follow');
+    expect(await chat('!testalert follow')).toEqual(['No follow alert.']);
+    await chat('!seteventalert follow - chime.ogg');
+    listen();
+    expect(await chat('!testalert FOLLOW')).toEqual(['Playing the follow alert on 1 overlay.']);
+    expect(played[0]).toMatchObject({ image: null, sound: 'chime.ogg' });
+  });
+});
+
+describe('event alerts repo', () => {
+  const follow = { eventType: 'follow' as const, image: 'dance.gif', sound: null, volume: 80, durationMs: 4000 };
+
+  it('stores, replaces, lists in event order and deletes', () => {
+    expect(setEventAlert(db, { ...follow, eventType: 'raid' })).toBe(false);
+    expect(setEventAlert(db, follow)).toBe(false);
+    expect(setEventAlert(db, { ...follow, volume: 50 })).toBe(true);
+    expect(getEventAlert(db, 'follow')).toEqual({ ...follow, volume: 50 });
+    expect(listEventAlerts(db).map((a) => a.eventType)).toEqual(['follow', 'raid']);
+    expect(deleteEventAlert(db, 'follow')).toBe(true);
+    expect(deleteEventAlert(db, 'follow')).toBe(false);
+    expect(getEventAlert(db, 'follow')).toBeUndefined();
+  });
+
+  it('needs a known event type, an image or a sound, and a volume of 0-100', () => {
+    expect(() => setEventAlert(db, { ...follow, eventType: 'redeem' as 'follow' })).toThrow(/CHECK/);
+    expect(() => setEventAlert(db, { ...follow, image: null })).toThrow(/CHECK/);
+    expect(() => setEventAlert(db, { ...follow, volume: 101 })).toThrow(/CHECK/);
+  });
+});
+
+describe('!seteventalert and !deleventalert', () => {
+  const usage =
+    'Usage: !seteventalert <follow|sub|resub|gift|raid> [-vol=0-100] [-ms=milliseconds] image|- sound|- (- for none)';
+
+  it('adds and replaces an event alert', async () => {
+    expect(await chat('!seteventalert Sub dance.gif airhorn.mp3')).toEqual(['Added the sub alert.']);
+    expect(await chat('!seteventalert sub -vol=40 -ms=3000 dance.gif -')).toEqual(['Updated the sub alert.']);
+    expect(getEventAlert(db, 'sub')).toEqual({
+      eventType: 'sub',
+      image: 'dance.gif',
+      sound: null,
+      volume: 40,
+      durationMs: 3000,
+    });
+  });
+
+  it('rejects bad input', async () => {
+    expect(await chat('!seteventalert')).toEqual([usage]);
+    expect(await chat('!seteventalert redeem dance.gif -')).toEqual([usage]);
+    expect(await chat('!seteventalert follow dance.gif')).toEqual([usage]);
+    expect(await chat('!seteventalert follow dance.gif - extra')).toEqual([usage]);
+    expect(await chat('!seteventalert follow - -')).toEqual(['An alert needs an image, a sound, or both.']);
+    expect(await chat('!seteventalert follow -vol=101 dance.gif -')).toEqual([
+      'Unknown option -vol=101. Options: -vol=0-100 -ms=1-60000',
+    ]);
+    expect(await chat('!seteventalert follow missing.gif -')).toEqual(["missing.gif isn't in the media folder."]);
+    expect(listEventAlerts(db)).toEqual([]);
+  });
+
+  it('deletes an event alert', async () => {
+    await chat('!seteventalert gift dance.gif -');
+    expect(await chat('!deleventalert')).toEqual(['Usage: !deleventalert <follow|sub|resub|gift|raid>']);
+    expect(await chat('!deleventalert GIFT')).toEqual(['Deleted the gift alert.']);
+    expect(await chat('!deleventalert gift')).toEqual(['No gift alert.']);
+  });
+
+  it('is mod-only', async () => {
+    expect(await chat('!seteventalert follow dance.gif -', VIEWER)).toEqual([]);
+    expect(await chat('!deleventalert follow', VIEWER)).toEqual([]);
+    expect(listEventAlerts(db)).toEqual([]);
   });
 });
 
@@ -179,6 +269,22 @@ describe('redeem alerts', () => {
     handle({ type: 'follow', user: { login: 'bob', displayName: 'Bob' }, channel: 'Streamer' });
     expect(played).toHaveLength(1);
     expect(played[0]).toMatchObject({ image: 'dance.gif', sound: null });
+  });
+
+  it('plays the alert for each stream event that has one', async () => {
+    await chat('!seteventalert follow dance.gif -');
+    await chat('!seteventalert raid - airhorn.mp3');
+    listen();
+    const handle = createAlertHandler({ db, hub });
+    const user = { login: 'bob', displayName: 'Bob' };
+    handle({ type: 'follow', user, channel: 'Streamer' });
+    handle({ type: 'sub', user, channel: 'Streamer' }); // no sub alert set
+    handle({ type: 'gift', user: null, count: 5, channel: 'Streamer' }); // nor a gift alert
+    handle({ type: 'raid', user, viewers: 12, channel: 'Streamer' });
+    handle(redeem('follow')); // a redeem never plays an event alert
+    expect(played).toHaveLength(2);
+    expect(played[0]).toMatchObject({ image: 'dance.gif', sound: null });
+    expect(played[1]).toMatchObject({ image: null, sound: 'airhorn.mp3' });
   });
 
   it('stops reaching an overlay once it unsubscribes', () => {

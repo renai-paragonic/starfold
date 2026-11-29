@@ -51,7 +51,7 @@ const listener = startEventSub(
     try {
       handleAlert(event);
     } catch (err) {
-      log.error({ err, event }, 'redeem alert failed');
+      log.error({ err, event }, 'alert failed');
     }
     handleEvent(event, (text) => sender.push({ text })).catch((err: unknown) =>
       log.error({ err, event }, 'event response failed'),

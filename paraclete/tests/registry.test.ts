@@ -176,7 +176,7 @@ describe('management builtins', () => {
 
     expect(await run('!commands', VIEWER)).toEqual(['Commands: !commands !hello !ping']);
     expect(await run('!commands', MOD, 'u2')).toEqual([
-      'Commands: !addcmd !alerts !commands !delalert !delcmd !editcmd !eventmsg !hello !modonly !ping !setalert !seteventmsg !testalert',
+      'Commands: !addcmd !alerts !commands !delalert !delcmd !deleventalert !editcmd !eventmsg !hello !modonly !ping !setalert !seteventalert !seteventmsg !testalert',
     ]);
   });
 });

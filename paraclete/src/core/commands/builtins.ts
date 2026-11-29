@@ -1,8 +1,17 @@
 import type { Db } from '../../db/index.js';
 import { addCommand, deleteCommand, listCommands, updateCommand } from '../../db/commands.js';
 import { getEventResponse, setEventEnabled, setEventTemplate } from '../../db/events.js';
-import { deleteAlert, getAlert, listAlerts, setAlert } from '../../db/alerts.js';
-import { mediaKind, type AlertDeps } from '../alerts/alerts.js';
+import {
+  deleteAlert,
+  deleteEventAlert,
+  getAlert,
+  getEventAlert,
+  listAlerts,
+  listEventAlerts,
+  setAlert,
+  setEventAlert,
+} from '../../db/alerts.js';
+import { ALERT_EVENTS, mediaKind, type Alert, type AlertDeps, type AlertEventType } from '../alerts/alerts.js';
 import type { ChatMessage } from '../chat.js';
 import { EVENT_TYPES, type EventType } from '../events/handlers.js';
 import { allows, parsePermission, type Permission } from './permissions.js';
@@ -56,6 +65,41 @@ function checkMedia(arg: string, kind: 'image' | 'sound', alerts: AlertDeps): { 
   if (mediaKind(arg) !== kind) return { name: null, error: `${arg} isn't ${what}.` };
   if (!alerts.mediaExists(arg)) return { name: null, error: `${arg} isn't in the media folder.` };
   return { name: arg };
+}
+
+// [-vol=N] [-ms=N] image|- sound|- [rest...]. Returns null when the image or
+// sound argument is missing, so the caller can answer with its own usage.
+function parseAlertArgs(args: string[], alerts: AlertDeps): { alert: Alert; rest: string[] } | { error: string } | null {
+  let volume = 100;
+  let durationMs = 5000;
+  let i = 0;
+  for (; i < args.length && /^-\w/.test(args[i]!); i++) {
+    const [key, value = ''] = args[i]!.slice(1).split('=', 2);
+    if (key === 'vol' && /^\d+$/.test(value) && Number(value) <= 100) volume = Number(value);
+    else if (key === 'ms' && /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= MAX_ALERT_MS) {
+      durationMs = Number(value);
+    } else return { error: `Unknown option ${args[i]}. Options: -vol=0-100 -ms=1-${MAX_ALERT_MS}` };
+  }
+  const [imageArg, soundArg, ...rest] = args.slice(i);
+  if (!imageArg || !soundArg) return null;
+  if (imageArg === '-' && soundArg === '-') return { error: 'An alert needs an image, a sound, or both.' };
+  const image = checkMedia(imageArg, 'image', alerts);
+  if (image.error) return { error: image.error };
+  const sound = checkMedia(soundArg, 'sound', alerts);
+  if (sound.error) return { error: sound.error };
+  return { alert: { image: image.name, sound: sound.name, volume, durationMs }, rest };
+}
+
+const isAlertEvent = (s: string | undefined): s is AlertEventType => ALERT_EVENTS.includes(s as AlertEventType);
+
+const describeAlert = (name: string, a: Alert) =>
+  `${name} (${[a.image, a.sound].filter(Boolean).join(' + ')}, vol ${a.volume}${a.sound ? '' : `, ${a.durationMs}ms`})`;
+
+function playAlert(alerts: AlertDeps, name: string, alert: Alert): string {
+  const reached = alerts.hub.broadcast(alert);
+  return reached === 0
+    ? `No overlay is connected, so the ${name} alert went nowhere.`
+    : `Playing the ${name} alert on ${reached} overlay${reached === 1 ? '' : 's'}.`;
 }
 
 export const builtins: Record<string, Builtin> = {
@@ -145,26 +189,38 @@ export const builtins: Record<string, Builtin> = {
     permission: 'moderator',
     cooldownS: 0,
     run({ db, args, alerts }) {
-      let volume = 100;
-      let durationMs = 5000;
-      let i = 0;
-      for (; i < args.length && /^-\w/.test(args[i]!); i++) {
-        const [key, value = ''] = args[i]!.slice(1).split('=', 2);
-        if (key === 'vol' && /^\d+$/.test(value) && Number(value) <= 100) volume = Number(value);
-        else if (key === 'ms' && /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= MAX_ALERT_MS) {
-          durationMs = Number(value);
-        } else return `Unknown option ${args[i]}. Options: -vol=0-100 -ms=1-${MAX_ALERT_MS}`;
-      }
-      const [imageArg, soundArg, ...titleWords] = args.slice(i);
-      const rewardTitle = titleWords.join(' ');
-      if (!imageArg || !soundArg || !rewardTitle) return ALERT_USAGE;
-      if (imageArg === '-' && soundArg === '-') return 'An alert needs an image, a sound, or both.';
-      const image = checkMedia(imageArg, 'image', alerts);
-      if (image.error) return image.error;
-      const sound = checkMedia(soundArg, 'sound', alerts);
-      if (sound.error) return sound.error;
-      const replaced = setAlert(db, { rewardTitle, image: image.name, sound: sound.name, volume, durationMs });
+      const parsed = parseAlertArgs(args, alerts);
+      if (parsed && 'error' in parsed) return parsed.error;
+      const rewardTitle = parsed?.rest.join(' ');
+      if (!parsed || !rewardTitle) return ALERT_USAGE;
+      const replaced = setAlert(db, { rewardTitle, ...parsed.alert });
       return `${replaced ? 'Updated' : 'Added'} the alert for ${rewardTitle}.`;
+    },
+  },
+
+  // !seteventalert type [-vol=N] [-ms=N] image|- sound|-
+  seteventalert: {
+    permission: 'moderator',
+    cooldownS: 0,
+    run({ db, args, alerts }) {
+      const type = args[0]?.toLowerCase();
+      const usage = `Usage: !seteventalert <${ALERT_EVENTS.join('|')}> [-vol=0-100] [-ms=milliseconds] image|- sound|- (- for none)`;
+      if (!isAlertEvent(type)) return usage;
+      const parsed = parseAlertArgs(args.slice(1), alerts);
+      if (parsed && 'error' in parsed) return parsed.error;
+      if (!parsed || parsed.rest.length > 0) return usage;
+      const replaced = setEventAlert(db, { eventType: type, ...parsed.alert });
+      return `${replaced ? 'Updated' : 'Added'} the ${type} alert.`;
+    },
+  },
+
+  deleventalert: {
+    permission: 'moderator',
+    cooldownS: 0,
+    run({ db, args }) {
+      const type = args[0]?.toLowerCase();
+      if (!isAlertEvent(type)) return `Usage: !deleventalert <${ALERT_EVENTS.join('|')}>`;
+      return deleteEventAlert(db, type) ? `Deleted the ${type} alert.` : `No ${type} alert.`;
     },
   },
 
@@ -182,27 +238,33 @@ export const builtins: Record<string, Builtin> = {
     permission: 'moderator',
     cooldownS: 0,
     run({ db }) {
-      const all = listAlerts(db);
-      if (all.length === 0) return 'No alerts yet. Add one with !setalert.';
-      const describe = (a: (typeof all)[number]) =>
-        `${a.rewardTitle} (${[a.image, a.sound].filter(Boolean).join(' + ')}, vol ${a.volume}${a.sound ? '' : `, ${a.durationMs}ms`})`;
-      return `Alerts: ${all.map(describe).join('; ')}`;
+      const events = listEventAlerts(db).map((a) => describeAlert(a.eventType, a));
+      const rewards = listAlerts(db).map((a) => describeAlert(a.rewardTitle, a));
+      if (events.length === 0 && rewards.length === 0) return 'No alerts yet. Add one with !setalert or !seteventalert.';
+      return [
+        events.length > 0 ? `Event alerts: ${events.join('; ')}.` : '',
+        rewards.length > 0 ? `Redeem alerts: ${rewards.join('; ')}.` : '',
+      ]
+        .filter(Boolean)
+        .join(' ');
     },
   },
 
-  // Plays an alert on the overlays without a redeem, for tuning volume and timing.
+  // Plays an alert on the overlays without the event, for tuning volume and timing.
+  // A one-word event name means the event alert, even if a reward has that title.
   testalert: {
     permission: 'moderator',
     cooldownS: 0,
     run({ db, args, alerts }) {
-      const rewardTitle = args.join(' ');
-      if (!rewardTitle) return 'Usage: !testalert Reward Title';
-      const alert = getAlert(db, rewardTitle);
-      if (!alert) return `No alert for ${rewardTitle}.`;
-      const reached = alerts.hub.broadcast(alert);
-      return reached === 0
-        ? `No overlay is connected, so the ${alert.rewardTitle} alert went nowhere.`
-        : `Playing the ${alert.rewardTitle} alert on ${reached} overlay${reached === 1 ? '' : 's'}.`;
+      const name = args.join(' ');
+      if (!name) return `Usage: !testalert <${ALERT_EVENTS.join('|')}> or !testalert Reward Title`;
+      const type = name.toLowerCase();
+      if (isAlertEvent(type)) {
+        const alert = getEventAlert(db, type);
+        return alert ? playAlert(alerts, type, alert) : `No ${type} alert.`;
+      }
+      const alert = getAlert(db, name);
+      return alert ? playAlert(alerts, alert.rewardTitle, alert) : `No alert for ${name}.`;
     },
   },
 

@@ -1,6 +1,6 @@
 import type { Db } from '../../db/index.js';
-import { getAlert } from '../../db/alerts.js';
-import type { BotEvent } from '../events/handlers.js';
+import { getAlert, getEventAlert } from '../../db/alerts.js';
+import type { BotEvent, EventType } from '../events/handlers.js';
 
 // What an overlay plays: file names in the media folder, volume 0-100, and
 // how long to show an image that has no sound to time it.
@@ -48,12 +48,16 @@ export const MEDIA_TYPES: Record<string, string> = {
   wav: 'audio/wav',
 };
 
-// Redeems with a configured alert play it on the overlays. This runs alongside
-// the chat message from the event handler; the two are independent.
+// Events that can have an overlay alert of their own. Redeems use reward_alerts instead.
+export type AlertEventType = Exclude<EventType, 'redeem'>;
+export const ALERT_EVENTS: readonly AlertEventType[] = ['follow', 'sub', 'resub', 'gift', 'raid'];
+
+// Events with a configured alert play it on the overlays: a redeem by its
+// reward title, any other event by its type. This runs alongside the chat
+// message from the event handler; the two are independent.
 export function createAlertHandler(deps: { db: Db; hub: AlertHub }) {
   return (event: BotEvent): void => {
-    if (event.type !== 'redeem') return;
-    const alert = getAlert(deps.db, event.reward);
+    const alert = event.type === 'redeem' ? getAlert(deps.db, event.reward) : getEventAlert(deps.db, event.type);
     if (alert) deps.hub.broadcast(alert);
   };
 }
