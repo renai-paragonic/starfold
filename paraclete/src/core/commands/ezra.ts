@@ -1,6 +1,8 @@
 import type { Db } from '../../db/index.js';
-import { latestNote } from '../../ezra/db.js';
-import { noteLink } from '../../ezra/links.js';
+import { latestNote, strongsEntry, strongsNoteCount, strongsWords, type StrongsEntry } from '../../ezra/db.js';
+import { noteLink, strongsLink } from '../../ezra/links.js';
+import { indexWords, matchWord, normalizeStrongs, type WordIndex } from '../../ezra/strongs.js';
+import { MAX_MESSAGE_LENGTH } from '../chat.js';
 import type { Builtin } from './builtins.js';
 
 // db is null when Ezra's tables aren't reachable (see openEzra); !ezra still
@@ -19,6 +21,36 @@ function lookup(ezra: EzraDeps | undefined, answer: (db: Db, url: string) => str
   }
 }
 
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+// Cuts text to max characters, ending in "…" when it was longer.
+function fit(text: string, max: number): string {
+  return text.length <= max ? text : text.slice(0, max - 1).trimEnd() + '…';
+}
+
+// "G26 ἀγάπη (agápē): love, … · KJV: … · 3 notes: <link>". The definition is
+// shortened if need be, so the count and link always fit in one message.
+function describeEntry(e: StrongsEntry, notes: number, url: string): string {
+  const name = e.transliteration ? `${e.id} ${e.lemma} (${e.transliteration})` : `${e.id} ${e.lemma}`;
+  const text = [e.definition, e.kjv_def && `KJV: ${e.kjv_def}`].filter(Boolean).join(' · ');
+  const tail = ` · ${notes > 0 ? `${plural(notes, 'note')}: ` : ''}${strongsLink(url, e.id)}`;
+  return fit(text ? `${name}: ${text}` : name, MAX_MESSAGE_LENGTH - tail.length) + tail;
+}
+
+// The lexicon only changes when Ezra re-imports it, so it's indexed once per
+// connection. An empty one isn't kept, so the lookup starts working once the
+// import has run (as Ezra's search suggestions do).
+const wordIndexes = new WeakMap<Db, WordIndex>();
+
+function wordIndex(db: Db): WordIndex {
+  let index = wordIndexes.get(db);
+  if (!index) {
+    index = indexWords(strongsWords(db));
+    if (index.length > 0) wordIndexes.set(db, index);
+  }
+  return index;
+}
+
 export const ezraBuiltins: Record<string, Builtin> = {
   ezra: {
     permission: 'everyone',
@@ -34,5 +66,30 @@ export const ezraBuiltins: Record<string, Builtin> = {
         const note = latestNote(db);
         return note ? `Latest note: ${note.title} ${noteLink(url, note.id, note.slug)}` : 'No public notes yet.';
       }),
+  },
+
+  // !strongs G26 or !strongs agape (by transliteration, as Ezra's search box).
+  strongs: {
+    permission: 'everyone',
+    cooldownS: 10,
+    run: ({ ezra, args }) => {
+      const query = args[0];
+      if (!query) return 'Usage: !strongs G26 or !strongs agape';
+      return lookup(ezra, (db, url) => {
+        const id = normalizeStrongs(query);
+        if (id) {
+          const entry = strongsEntry(db, id);
+          return entry ? describeEntry(entry, strongsNoteCount(db, id), url) : `${id} isn't in the lexicon.`;
+        }
+        const matches = matchWord(wordIndex(db), query);
+        if (matches.length === 0) return `No Strong's entry matches "${query}".`;
+        if (matches.length === 1) {
+          const entry = strongsEntry(db, matches[0]!.id)!;
+          return describeEntry(entry, strongsNoteCount(db, entry.id), url);
+        }
+        const list = matches.map((m) => `${m.id} ${m.transliteration}`).join(', ');
+        return `${query}: ${list}. Try !strongs ${matches[0]!.id}`;
+      });
+    },
   },
 };

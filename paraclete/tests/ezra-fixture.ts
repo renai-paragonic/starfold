@@ -60,3 +60,25 @@ export function addNote(db: DatabaseSync, n: FixtureNote): number {
     .run(n.title, slug, n.body ?? '', n.isPublic ? 1 : 0, n.updatedAt, n.updatedAt);
   return Number(r.lastInsertRowid);
 }
+
+export type FixtureStrongs = {
+  id: string;
+  lemma?: string;
+  transliteration?: string | null;
+  definition?: string | null;
+  kjvDef?: string | null;
+};
+
+export function addStrongs(db: DatabaseSync, e: FixtureStrongs): void {
+  db.prepare('INSERT INTO ezra_strongs (id, lemma, transliteration, definition, kjv_def) VALUES (?, ?, ?, ?, ?)').run(
+    e.id,
+    e.lemma ?? 'x',
+    e.transliteration ?? null,
+    e.definition ?? null,
+    e.kjvDef ?? null,
+  );
+}
+
+export function tagStrongs(db: DatabaseSync, noteId: number, strongsId: string): void {
+  db.prepare('INSERT INTO ezra_note_strongs (note_id, strongs_id) VALUES (?, ?)').run(noteId, strongsId);
+}

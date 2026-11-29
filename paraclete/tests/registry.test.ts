@@ -174,9 +174,9 @@ describe('management builtins', () => {
     updateCommand(db, 'off', {});
     db.prepare("UPDATE commands SET enabled = 0 WHERE name = 'off'").run();
 
-    expect(await run('!commands', VIEWER)).toEqual(['Commands: !commands !ezra !hello !latest !ping']);
+    expect(await run('!commands', VIEWER)).toEqual(['Commands: !commands !ezra !hello !latest !ping !strongs']);
     expect(await run('!commands', MOD, 'u2')).toEqual([
-      'Commands: !addcmd !alerts !commands !delalert !delcmd !deleventalert !editcmd !eventmsg !ezra !hello !latest !modonly !ping !setalert !seteventalert !seteventmsg !testalert',
+      'Commands: !addcmd !alerts !commands !delalert !delcmd !deleventalert !editcmd !eventmsg !ezra !hello !latest !modonly !ping !setalert !seteventalert !seteventmsg !strongs !testalert',
     ]);
   });
 });

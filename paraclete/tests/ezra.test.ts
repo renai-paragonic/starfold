@@ -10,7 +10,7 @@ import { createCommandHandler } from '../src/core/commands/registry.js';
 import type { LiveData } from '../src/core/commands/templates.js';
 import { openDb } from '../src/db/index.js';
 import { openEzra } from '../src/ezra/db.js';
-import { addNote, EZRA_SCHEMA } from './ezra-fixture.js';
+import { addNote, addStrongs, EZRA_SCHEMA, tagStrongs } from './ezra-fixture.js';
 
 const URL = 'https://example.test/ezra';
 
@@ -118,5 +118,70 @@ describe('!latest', () => {
       'Ezra lookup failed.',
     ]);
     expect(errors).toHaveLength(1);
+  });
+});
+
+describe('!strongs', () => {
+  const agape = {
+    id: 'G26',
+    lemma: 'ἀγάπη',
+    transliteration: 'agápē',
+    definition: 'love, i.e. affection or benevolence; specially (plural) a love-feast',
+    kjvDef: '(feast of) charity(-ably), dear, love',
+  };
+  const AGAPE_TEXT =
+    'G26 ἀγάπη (agápē): love, i.e. affection or benevolence; specially (plural) a love-feast · KJV: (feast of) charity(-ably), dear, love';
+
+  beforeEach(() => {
+    addStrongs(ezraDb, agape);
+    addStrongs(ezraDb, { id: 'G27', lemma: 'ἀγαπητός', transliteration: 'agapētós', definition: 'beloved' });
+    addStrongs(ezraDb, { id: 'H7965', lemma: 'שָׁלוֹם', transliteration: 'shâlôwm', definition: 'safe, i.e. well, happy' });
+  });
+
+  it('shows an entry by number, with its public notes', async () => {
+    const a = addNote(ezraDb, { title: 'Love', isPublic: true, updatedAt: '2026-11-01' });
+    const b = addNote(ezraDb, { title: 'More love', isPublic: true, updatedAt: '2026-11-02' });
+    const c = addNote(ezraDb, { title: 'Secret', isPublic: false, updatedAt: '2026-11-03' });
+    for (const id of [a, b, c]) tagStrongs(ezraDb, id, 'G26');
+    expect(await chat('!strongs g0026')).toEqual([`${AGAPE_TEXT} · 2 notes: ${URL}/strongs/G26`]);
+  });
+
+  it('links the entry even without notes', async () => {
+    expect(await chat('!strongs H7965')).toEqual([
+      `H7965 שָׁלוֹם (shâlôwm): safe, i.e. well, happy · ${URL}/strongs/H7965`,
+    ]);
+    const secret = addNote(ezraDb, { title: 'Secret', isPublic: false, updatedAt: '2026-11-03' });
+    tagStrongs(ezraDb, secret, 'H7965');
+    expect(await chat('!strongs H7965')).toEqual([
+      `H7965 שָׁלוֹם (shâlôwm): safe, i.e. well, happy · ${URL}/strongs/H7965`,
+    ]);
+  });
+
+  it('finds one entry by word, or lists several', async () => {
+    expect(await chat('!strongs shalom')).toEqual([
+      `H7965 שָׁלוֹם (shâlôwm): safe, i.e. well, happy · ${URL}/strongs/H7965`,
+    ]);
+    expect(await chat('!strongs agape')).toEqual(['agape: G26 agápē, G27 agapētós. Try !strongs G26']);
+  });
+
+  it('says when nothing matches', async () => {
+    expect(await chat('!strongs')).toEqual(['Usage: !strongs G26 or !strongs agape']);
+    expect(await chat('!strongs G9999')).toEqual(["G9999 isn't in the lexicon."]);
+    expect(await chat('!strongs zzzz')).toEqual(['No Strong\'s entry matches "zzzz".']);
+  });
+
+  it('shortens a long definition so the count and link still fit', async () => {
+    addStrongs(ezraDb, { id: 'H1', lemma: 'אָב', transliteration: 'ʼâb', definition: 'father '.repeat(100) });
+    const note = addNote(ezraDb, { title: 'Father', isPublic: true, updatedAt: '2026-11-01' });
+    tagStrongs(ezraDb, note, 'H1');
+    const [reply] = await chat('!strongs H1');
+    expect(reply).toHaveLength(500);
+    expect(reply!.endsWith(`… · 1 note: ${URL}/strongs/H1`)).toBe(true);
+  });
+
+  it("says when Ezra isn't connected", async () => {
+    expect(await chat('!strongs G26', { db: null, url: URL, onError: () => {} })).toEqual([
+      "Ezra isn't connected right now.",
+    ]);
   });
 });
