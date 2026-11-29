@@ -20,6 +20,8 @@ describe('loadConfig', () => {
       overlayPort: 8787,
       overlayKey: 'k'.repeat(32),
       mediaDir: './media',
+      ezraUrl: 'https://renaiparagonic.live/ezra',
+      ezraDbPath: './data/paraclete.db',
     });
   });
 
@@ -28,6 +30,14 @@ describe('loadConfig', () => {
     expect(cfg.dbPath).toBe('/data/paraclete.db');
     expect(cfg.logLevel).toBe('debug');
     expect(cfg.chatRateLimit).toBe(100);
+  });
+
+  it('defaults the Ezra database to DB_PATH and trims the Ezra URL', () => {
+    expect(loadConfig({ ...base, DB_PATH: '/data/starfold.db' }).ezraDbPath).toBe('/data/starfold.db');
+    const cfg = loadConfig({ ...base, EZRA_DB_PATH: '../App_Data/starfold.db', EZRA_URL: 'http://localhost:5021/ezra/' });
+    expect(cfg.ezraDbPath).toBe('../App_Data/starfold.db');
+    expect(cfg.ezraUrl).toBe('http://localhost:5021/ezra');
+    expect(() => loadConfig({ ...base, EZRA_URL: 'not a url' })).toThrow(/EZRA_URL/);
   });
 
   it('names missing variables in the error', () => {

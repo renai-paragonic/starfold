@@ -13,10 +13,18 @@ import {
 } from '../../db/alerts.js';
 import { ALERT_EVENTS, mediaKind, type Alert, type AlertDeps, type AlertEventType } from '../alerts/alerts.js';
 import type { ChatMessage } from '../chat.js';
+import { ezraBuiltins, type EzraDeps } from './ezra.js';
 import { EVENT_TYPES, type EventType } from '../events/handlers.js';
 import { allows, parsePermission, type Permission } from './permissions.js';
 
-export type BuiltinContext = { db: Db; msg: ChatMessage; args: string[]; level: Permission; alerts: AlertDeps };
+export type BuiltinContext = {
+  db: Db;
+  msg: ChatMessage;
+  args: string[];
+  level: Permission;
+  alerts: AlertDeps;
+  ezra: EzraDeps | undefined;
+};
 
 export type Builtin = {
   permission: Permission;
@@ -283,4 +291,6 @@ export const builtins: Record<string, Builtin> = {
       return `Commands: ${names.map((n) => `!${n}`).join(' ')}`;
     },
   },
+
+  ...ezraBuiltins,
 };

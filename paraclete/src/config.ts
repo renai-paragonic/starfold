@@ -10,6 +10,8 @@ const envSchema = z.object({
   OVERLAY_PORT: z.coerce.number().int().min(1).max(65535).default(8787),
   OVERLAY_KEY: z.string().min(32, 'OVERLAY_KEY must be at least 32 characters (openssl rand -hex 32)'),
   MEDIA_DIR: z.string().min(1).default('./media'),
+  EZRA_URL: z.url().default('https://renaiparagonic.live/ezra'),
+  EZRA_DB_PATH: z.string().min(1).optional(),
 });
 
 export type Config = {
@@ -22,6 +24,8 @@ export type Config = {
   overlayPort: number;
   overlayKey: string;
   mediaDir: string;
+  ezraUrl: string; // no trailing slash
+  ezraDbPath: string; // read-only; defaults to dbPath (the shared file in production)
 };
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -40,5 +44,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     overlayPort: e.OVERLAY_PORT,
     overlayKey: e.OVERLAY_KEY,
     mediaDir: e.MEDIA_DIR,
+    ezraUrl: e.EZRA_URL.replace(/\/+$/, ''),
+    ezraDbPath: e.EZRA_DB_PATH ?? e.DB_PATH,
   };
 }

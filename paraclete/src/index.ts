@@ -6,6 +6,7 @@ import { createAlertHandler, createAlertHub } from './core/alerts/alerts.js';
 import { createCommandHandler } from './core/commands/registry.js';
 import { createEventHandler } from './core/events/handlers.js';
 import { openDb } from './db/index.js';
+import { openEzra } from './ezra/db.js';
 import { createLogger } from './logger.js';
 import { createOverlayServer } from './overlay/server.js';
 import { createAuthProvider } from './twitch/auth.js';
@@ -36,7 +37,10 @@ const sender = createChatSender(apiClient, ids, config.chatRateLimit, log);
 const live = createLiveData(apiClient, broadcasterId);
 const hub = createAlertHub();
 const mediaExists = (name: string) => statSync(join(config.mediaDir, name), { throwIfNoEntry: false })?.isFile() ?? false;
-const handleCommand = createCommandHandler({ db, live, alerts: { hub, mediaExists } });
+const ezraDb = openEzra(config.ezraDbPath, log);
+if (ezraDb) log.info({ path: config.ezraDbPath }, 'ezra connected (read-only)');
+const ezra = { db: ezraDb, url: config.ezraUrl, onError: (err: unknown) => log.error({ err }, 'ezra lookup failed') };
+const handleCommand = createCommandHandler({ db, live, alerts: { hub, mediaExists }, ezra });
 const handleEvent = createEventHandler({ db, live });
 const handleAlert = createAlertHandler({ db, hub });
 const listener = startEventSub(
@@ -72,6 +76,7 @@ function shutdown(signal: NodeJS.Signals) {
   overlay.closeAllConnections();
   overlay.close();
   db.close();
+  ezraDb?.close();
   process.exit(0);
 }
 
