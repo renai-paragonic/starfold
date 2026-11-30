@@ -4,3 +4,6 @@ export const noteLink = (base: string, id: number, slug: string) => `${base}/not
 export const strongsLink = (base: string, id: string) => `${base}/strongs/${id}`;
 export const tagLink = (base: string, name: string) => `${base}/tags/${encodeURIComponent(name)}`;
 export const searchLink = (base: string, q: string) => `${base}/search?q=${encodeURIComponent(q)}`;
+// Search with a ref chip lists exactly the notes NoteRef.Matching finds. The
+// /bible browse pages don't (a book page shows only its whole-book notes).
+export const passageLink = (base: string, ref: string) => `${base}/search?ref=${encodeURIComponent(ref)}`;

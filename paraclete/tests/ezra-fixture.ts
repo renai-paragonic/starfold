@@ -91,3 +91,16 @@ export function tagNote(db: DatabaseSync, noteId: number, name: string): void {
   );
   db.prepare('INSERT INTO ezra_note_tags (note_id, tag_id) SELECT ?, id FROM ezra_tags WHERE name = ?').run(noteId, name);
 }
+
+// Tags a note with a scripture ref: [book] is a whole book, [book, chapter] a
+// chapter, [book, chapter, v1, v2] a verse range (v1 === v2 for one verse).
+export function refNote(db: DatabaseSync, noteId: number, ref: [number, number?, number?, number?]): void {
+  const [book, chapter = null, verseStart = null, verseEnd = null] = ref;
+  db.prepare('INSERT INTO ezra_note_refs (note_id, book, chapter, verse_start, verse_end) VALUES (?, ?, ?, ?, ?)').run(
+    noteId,
+    book,
+    chapter,
+    verseStart,
+    verseEnd,
+  );
+}

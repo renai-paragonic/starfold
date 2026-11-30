@@ -1,6 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import type { Db } from '../db/index.js';
 import type { Logger } from '../logger.js';
+import type { Passage } from './passage.js';
 import type { StrongsWord } from './strongs.js';
 
 // Ezra's tables (ezra_*) belong to the Starfold app, which creates them with
@@ -94,6 +95,30 @@ export function searchCount(db: Db, words: string[]): number {
     return [pattern, pattern, pattern];
   });
   const row = db.prepare(`SELECT COUNT(*) AS n FROM ezra_notes n WHERE ${where}`).get(...params) as { n: number };
+  return row.n;
+}
+
+// Public notes with a scripture ref that the passage finds, by Ezra's rule
+// (NoteRef.Matching): a book finds every ref in it; a chapter also finds the
+// whole book; a verse or range also finds its chapter or book, and any
+// overlapping verse range.
+export function passageCount(db: Db, p: Passage): number {
+  const where = ['n.is_public = 1', 'r.book = ?'];
+  const params: number[] = [p.book.number];
+  if (p.chapter !== undefined) {
+    where.push('(r.chapter IS NULL OR r.chapter = ?)');
+    params.push(p.chapter);
+  }
+  if (p.verseStart !== undefined) {
+    where.push('(r.chapter IS NULL OR r.verse_start IS NULL OR (r.verse_start <= ? AND r.verse_end >= ?))');
+    params.push(p.verseEnd ?? p.verseStart, p.verseStart);
+  }
+  const row = db
+    .prepare(
+      `SELECT COUNT(DISTINCT n.id) AS n FROM ezra_notes n JOIN ezra_note_refs r ON r.note_id = n.id
+       WHERE ${where.join(' AND ')}`,
+    )
+    .get(...params) as { n: number };
   return row.n;
 }
 

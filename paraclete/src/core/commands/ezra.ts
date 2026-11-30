@@ -1,6 +1,7 @@
 import type { Db } from '../../db/index.js';
 import {
   latestNote,
+  passageCount,
   publicTag,
   searchCount,
   strongsEntry,
@@ -8,7 +9,8 @@ import {
   strongsWords,
   type StrongsEntry,
 } from '../../ezra/db.js';
-import { noteLink, searchLink, strongsLink, tagLink } from '../../ezra/links.js';
+import { noteLink, passageLink, searchLink, strongsLink, tagLink } from '../../ezra/links.js';
+import { formatPassage, parsePassage } from '../../ezra/passage.js';
 import { indexWords, matchWord, normalizeStrongs, type WordIndex } from '../../ezra/strongs.js';
 import { MAX_MESSAGE_LENGTH } from '../chat.js';
 import type { Builtin } from './builtins.js';
@@ -132,6 +134,24 @@ export const ezraBuiltins: Record<string, Builtin> = {
       return lookup(ezra, (db, url) => {
         const n = searchCount(db, words);
         return n > 0 ? `${plural(n, 'note')} match "${shown}": ${searchLink(url, q)}` : `No notes match "${shown}".`;
+      });
+    },
+  },
+
+  // !notes John 3:16: public notes on a passage (one book, chapter, verse or
+  // verse range), counted as Ezra's search counts a ref chip.
+  notes: {
+    permission: 'everyone',
+    cooldownS: 10,
+    run: ({ ezra, args }) => {
+      const text = args.join(' ');
+      if (!text) return 'Usage: !notes John 3:16';
+      const parsed = parsePassage(text);
+      if ('error' in parsed) return fit(parsed.error, 100);
+      const ref = formatPassage(parsed.passage);
+      return lookup(ezra, (db, url) => {
+        const n = passageCount(db, parsed.passage);
+        return n > 0 ? `${plural(n, 'note')} on ${ref}: ${passageLink(url, ref)}` : `No notes on ${ref} yet.`;
       });
     },
   },

@@ -10,7 +10,7 @@ import { createCommandHandler } from '../src/core/commands/registry.js';
 import type { LiveData } from '../src/core/commands/templates.js';
 import { openDb } from '../src/db/index.js';
 import { openEzra } from '../src/ezra/db.js';
-import { addNote, addStrongs, EZRA_SCHEMA, tagNote, tagStrongs } from './ezra-fixture.js';
+import { addNote, addStrongs, EZRA_SCHEMA, refNote, tagNote, tagStrongs } from './ezra-fixture.js';
 
 const URL = 'https://example.test/ezra';
 
@@ -232,5 +232,60 @@ describe('!search', () => {
     const [reply] = await chat(`!search ${words.join(' ')}`);
     expect(reply).toBe('No notes match "living water w1 w2 w3 w4 w5 w6 w7 w8".');
     expect(await chat('!search')).toEqual(['Usage: !search words']);
+  });
+});
+
+describe('!notes', () => {
+  const JOHN = 43;
+  let ids: Record<string, number>;
+
+  // One public note per kind of ref in John, one private note on John 3:16,
+  // and one note on Romans.
+  beforeEach(() => {
+    const note = (title: string, ref: [number, number?, number?, number?], isPublic = true) => {
+      const id = addNote(ezraDb, { title, isPublic, updatedAt: '2026-11-01' });
+      refNote(ezraDb, id, ref);
+      return id;
+    };
+    ids = {
+      book: note('John', [JOHN]),
+      chapter: note('John 3', [JOHN, 3]),
+      verse: note('John 3:16', [JOHN, 3, 16, 16]),
+      range: note('John 3:14-17', [JOHN, 3, 14, 17]),
+      later: note('John 3:20', [JOHN, 3, 20, 20]),
+      other: note('John 4', [JOHN, 4]),
+    };
+    note('Secret', [JOHN, 3, 16, 16], false);
+    note('Romans 8', [45, 8]);
+  });
+
+  const link = (ref: string) => `${URL}/search?ref=${encodeURIComponent(ref)}`;
+
+  it("counts public notes as Ezra's ref search does", async () => {
+    expect(await chat('!notes John')).toEqual([`6 notes on John: ${link('John')}`]);
+    expect(await chat('!notes jn 3')).toEqual([`5 notes on John 3: ${link('John 3')}`]); // not John 4
+    expect(await chat('!notes John 3:16')).toEqual([`4 notes on John 3:16: ${link('John 3:16')}`]); // not 3:20
+    expect(await chat('!notes John 3:17-20')).toEqual([`4 notes on John 3:17-20: ${link('John 3:17-20')}`]);
+    expect(await chat('!notes John 3:18')).toEqual([`2 notes on John 3:18: ${link('John 3:18')}`]);
+  });
+
+  it('says when no public note is on the passage', async () => {
+    expect(await chat('!notes Genesis 1:1')).toEqual(['No notes on Genesis 1:1 yet.']);
+    expect(await chat('!notes Rom 9')).toEqual(['No notes on Romans 9 yet.']);
+  });
+
+  it('explains what it can’t read', async () => {
+    expect(await chat('!notes')).toEqual(['Usage: !notes John 3:16']);
+    expect(await chat('!notes John 22')).toEqual(['John has 21 chapters.']);
+    expect(await chat('!notes Jo 3:16')).toEqual(['Unknown book "Jo".']);
+    expect(await chat('!notes Romans 8-9')).toEqual(['One passage at a time, within one chapter, like John 3:16-18.']);
+    const [long] = await chat(`!notes ${'x'.repeat(300)}`);
+    expect(long!.length).toBeLessThanOrEqual(100);
+  });
+
+  it("says when Ezra isn't connected", async () => {
+    expect(await chat('!notes John 3:16', { db: null, url: URL, onError: () => {} })).toEqual([
+      "Ezra isn't connected right now.",
+    ]);
   });
 });
