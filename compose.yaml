@@ -1,9 +1,14 @@
-# Starfold on the droplet. Copy this file to the deploy folder, next to an
-# .env (mode 600) that sets:
-#   STARFOLD_TAG=<the image tag to run>
-#   Ezra__AdminPasswordHash=<from `hash-password`>
+# Starfold and Paraclete on the droplet. Copy this file to the deploy folder,
+# next to two env files (both mode 600):
+#   .env           STARFOLD_TAG=<image tag>, PARACLETE_TAG=<image tag>,
+#                  Ezra__AdminPasswordHash=<from `hash-password`>
+#   paraclete.env  the bot's settings (see paraclete/.env.example), minus
+#                  DB_PATH, MEDIA_DIR and OVERLAY_HOST, which are set here
+#                  or in its image
 # Then: docker compose pull && docker compose up -d
 # A rollback is the previous tag in .env and `docker compose up -d` again.
+# `up -d` only recreates a service whose image or settings changed, so a new
+# STARFOLD_TAG leaves the bot running, and the other way round.
 services:
   starfold:
     image: renaiparagonic/renai-repo:${STARFOLD_TAG:?set STARFOLD_TAG in .env}
@@ -11,11 +16,37 @@ services:
     # Loopback only: nginx on the host is the way in.
     ports:
       - "127.0.0.1:8081:8080"
-    # The shared data folder (Paraclete will mount it too), owned by UID 1654.
+    # The shared data folder (Paraclete mounts it too), owned by UID 1654.
     volumes:
       - /srv/starfold-data:/data
     env_file: .env
     mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  paraclete:
+    image: renaiparagonic/renai-repo:${PARACLETE_TAG:?set PARACLETE_TAG in .env}
+    # Only one copy may run (two would answer every command twice).
+    restart: unless-stopped
+    # Starfold's app user, so both apps can write the shared SQLite file and
+    # the -wal/-shm files SQLite creates next to it.
+    user: "1654:1654"
+    # The overlay, on the host's loopback only: nginx proxies /paraclete/ to it.
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - /srv/starfold-data:/data
+      # Alert GIFs and sounds, copied in with scp. Read-only for the bot.
+      - /srv/paraclete-media:/media:ro
+    environment:
+      # The shared file: Paraclete's tables next to Ezra's, which it reads
+      # (EZRA_DB_PATH unset, so it's this file too).
+      DB_PATH: /data/starfold.db
+    env_file: paraclete.env
+    mem_limit: 256m
     logging:
       driver: json-file
       options:

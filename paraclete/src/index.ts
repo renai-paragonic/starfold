@@ -64,10 +64,11 @@ const listener = startEventSub(
   log,
 );
 
-// Loopback only: nginx proxies /paraclete/ to it.
+// Loopback only (in the container, 0.0.0.0, published on the host's
+// loopback): nginx proxies /paraclete/ to it.
 const overlay = createOverlayServer({ key: config.overlayKey, mediaDir: config.mediaDir, hub, log });
-overlay.listen(config.overlayPort, '127.0.0.1', () =>
-  log.info({ port: config.overlayPort, mediaDir: config.mediaDir }, 'overlay listening'),
+overlay.listen(config.overlayPort, config.overlayHost, () =>
+  log.info({ host: config.overlayHost, port: config.overlayPort, mediaDir: config.mediaDir }, 'overlay listening'),
 );
 
 function shutdown(signal: NodeJS.Signals) {

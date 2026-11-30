@@ -17,6 +17,7 @@ describe('loadConfig', () => {
       dbPath: './data/paraclete.db',
       logLevel: 'info',
       chatRateLimit: 20,
+      overlayHost: '127.0.0.1',
       overlayPort: 8787,
       overlayKey: 'k'.repeat(32),
       mediaDir: './media',

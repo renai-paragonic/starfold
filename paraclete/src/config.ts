@@ -7,6 +7,7 @@ const envSchema = z.object({
   DB_PATH: z.string().min(1).default('./data/paraclete.db'),
   LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal']).default('info'),
   CHAT_RATE_LIMIT: z.coerce.number().int().positive().default(20),
+  OVERLAY_HOST: z.string().min(1).default('127.0.0.1'),
   OVERLAY_PORT: z.coerce.number().int().min(1).max(65535).default(8787),
   OVERLAY_KEY: z.string().min(32, 'OVERLAY_KEY must be at least 32 characters (openssl rand -hex 32)'),
   MEDIA_DIR: z.string().min(1).default('./media'),
@@ -21,6 +22,7 @@ export type Config = {
   dbPath: string;
   logLevel: z.infer<typeof envSchema>['LOG_LEVEL'];
   chatRateLimit: number;
+  overlayHost: string; // 0.0.0.0 in the container, which compose publishes on the host's loopback
   overlayPort: number;
   overlayKey: string;
   mediaDir: string;
@@ -41,6 +43,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     dbPath: e.DB_PATH,
     logLevel: e.LOG_LEVEL,
     chatRateLimit: e.CHAT_RATE_LIMIT,
+    overlayHost: e.OVERLAY_HOST,
     overlayPort: e.OVERLAY_PORT,
     overlayKey: e.OVERLAY_KEY,
     mediaDir: e.MEDIA_DIR,

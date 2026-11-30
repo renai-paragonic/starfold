@@ -1,0 +1,15 @@
+# Keep the build context to the code: no secrets, database, media, tests or
+# build output.
+.env
+.env.*
+data/
+media/
+for_claude/
+node_modules/
+dist/
+tests/
+*.db
+*.db-*
+Dockerfile
+.dockerignore
+.git*
