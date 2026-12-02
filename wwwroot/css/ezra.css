@@ -671,6 +671,19 @@ body {
 /* The label sits on its own line, centered under the digits. */
 .ezra-footer-label { margin-top: 4px; }
 
+/* Paraclete's commands page (/bot), in Ezra's look. */
+.bot-commands { width: 100%; border-collapse: collapse; }
+.bot-commands th,
+.bot-commands td {
+    padding: 6px 10px;
+    border: 1px solid var(--ezra-border);
+    text-align: left;
+    vertical-align: top;
+}
+.bot-commands th { background: var(--ezra-strongs-bg); }
+.bot-commands code { font-family: var(--ezra-mono); overflow-wrap: anywhere; }
+.bot-response { overflow-wrap: anywhere; font-style: italic; }
+
 /* Mobile: Write and Preview take turns, and the window fills the width. */
 @media (max-width: 767px) {
     .ezra-tabs { display: flex; gap: 8px; }
@@ -689,6 +702,13 @@ body {
     /* Tag admin rows take two lines: tick, name, count; then rename, delete. */
     .ezra-tag-admin li { grid-template-columns: auto 1fr auto; row-gap: 4px; }
     .ezra-tag-rename { grid-column: 2; }
+    /* Commands page: each row becomes a card; level and cooldown share its last line. */
+    .bot-commands thead { display: none; }
+    .bot-commands, .bot-commands tbody, .bot-commands tr { display: block; }
+    .bot-commands tr { margin-bottom: 8px; border: 1px solid var(--ezra-border); background: #fff; }
+    .bot-commands td { display: block; padding: 4px 8px; border: 0; }
+    .bot-commands td[data-label] { display: inline-block; color: var(--ezra-muted); font-size: 12px; }
+    .bot-commands td[data-label]::before { content: attr(data-label) ": "; }
 }
 
 /* Desktop: editor and preview side by side. */
@@ -696,6 +716,7 @@ body {
     .ezra-tabs { display: none; }
     /* The window is wide, but reading text keeps a comfortable line length. */
     .ezra-prose, .ezra-lexicon dd { max-width: 75ch; }
+    .bot-commands td[data-label] { white-space: nowrap; }
     .ezra-panes {
         display: grid;
         grid-template-columns: 1fr 1fr;

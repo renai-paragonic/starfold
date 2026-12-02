@@ -66,12 +66,16 @@ export const ezraBuiltins: Record<string, Builtin> = {
   ezra: {
     permission: 'everyone',
     cooldownS: 5,
+    usage: '!ezra',
+    description: "Links to Ezra, the channel's Bible study notes.",
     run: ({ ezra, msg }) => (ezra ? `Follow along with ${msg.channel}'s notes: ${ezra.url}` : NOT_CONNECTED),
   },
 
   latest: {
     permission: 'everyone',
     cooldownS: 10,
+    usage: '!latest',
+    description: 'Links the newest public note in Ezra.',
     run: ({ ezra }) =>
       lookup(ezra, (db, url) => {
         const note = latestNote(db);
@@ -83,6 +87,9 @@ export const ezraBuiltins: Record<string, Builtin> = {
   strongs: {
     permission: 'everyone',
     cooldownS: 10,
+    usage: '!strongs G26 or !strongs agape',
+    description:
+      "Looks up a Strong's number, or a transliterated Greek or Hebrew word: its definition, how many notes use it, and a link to Ezra's lexicon.",
     run: ({ ezra, args }) => {
       const query = args[0];
       if (!query) return 'Usage: !strongs G26 or !strongs agape';
@@ -109,6 +116,8 @@ export const ezraBuiltins: Record<string, Builtin> = {
   tag: {
     permission: 'everyone',
     cooldownS: 10,
+    usage: '!tag grace',
+    description: 'Counts the public notes with a tag, and links them.',
     run: ({ ezra, args }) => {
       const name = args.join(' ').normalize('NFC');
       if (!name) return 'Usage: !tag name';
@@ -124,6 +133,8 @@ export const ezraBuiltins: Record<string, Builtin> = {
   search: {
     permission: 'everyone',
     cooldownS: 10,
+    usage: '!search living water',
+    description: "Counts the public notes with every word in their title, text or tags, and links Ezra's search.",
     run: ({ ezra, args }) => {
       // Distinct, ignoring case; the first spelling wins, as in Ezra.
       const words = args.filter((w, i) => args.findIndex((x) => x.toLowerCase() === w.toLowerCase()) === i);
@@ -143,6 +154,8 @@ export const ezraBuiltins: Record<string, Builtin> = {
   notes: {
     permission: 'everyone',
     cooldownS: 10,
+    usage: '!notes John 3:16',
+    description: 'Counts the public notes on a passage (a book, chapter, verse or verse range), and links them.',
     run: ({ ezra, args }) => {
       const text = args.join(' ');
       if (!text) return 'Usage: !notes John 3:16';

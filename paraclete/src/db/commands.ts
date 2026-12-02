@@ -88,6 +88,25 @@ export function deleteCommand(db: Db, name: string): boolean {
   return db.prepare('DELETE FROM commands WHERE name = ?').run(name).changes === 1;
 }
 
+// Replaces the builtin_commands table with the given built-ins.
+export function syncBuiltins(
+  db: Db,
+  builtins: Record<string, { usage: string; description: string; permission: Permission; cooldownS: number }>,
+): void {
+  const insert = db.prepare(
+    'INSERT INTO builtin_commands (name, usage, description, permission, cooldown_s) VALUES (?, ?, ?, ?, ?)',
+  );
+  db.exec('BEGIN');
+  try {
+    db.exec('DELETE FROM builtin_commands');
+    for (const [name, b] of Object.entries(builtins)) insert.run(name, b.usage, b.description, b.permission, b.cooldownS);
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+}
+
 // Increments and returns the new use count.
 export function recordUse(db: Db, name: string): number {
   const row = db.prepare('UPDATE commands SET use_count = use_count + 1 WHERE name = ? RETURNING use_count').get(name);

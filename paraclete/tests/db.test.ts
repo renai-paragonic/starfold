@@ -12,7 +12,7 @@ describe('openDb', () => {
       .prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
       .all()
       .map((r) => r.name);
-    expect(tables).toEqual(['commands', 'event_alerts', 'event_responses', 'reward_alerts', 'tokens']);
+    expect(tables).toEqual(['builtin_commands', 'commands', 'event_alerts', 'event_responses', 'reward_alerts', 'tokens']);
     expect(userVersion(db)).toBe(migrations.length);
   });
 

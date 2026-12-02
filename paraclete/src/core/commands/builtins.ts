@@ -26,9 +26,13 @@ export type BuiltinContext = {
   ezra: EzraDeps | undefined;
 };
 
+// usage and description are for the public commands page (Starfold's /bot),
+// which reads them from the builtin_commands table that startup fills.
 export type Builtin = {
   permission: Permission;
   cooldownS: number;
+  usage: string;
+  description: string;
   run(ctx: BuiltinContext): string | null;
 };
 
@@ -111,11 +115,20 @@ function playAlert(alerts: AlertDeps, name: string, alert: Alert): string {
 }
 
 export const builtins: Record<string, Builtin> = {
-  ping: { permission: 'everyone', cooldownS: 5, run: () => 'pong' },
+  ping: {
+    permission: 'everyone',
+    cooldownS: 5,
+    usage: '!ping',
+    description: 'Checks that the bot is awake: it answers pong.',
+    run: () => 'pong',
+  },
 
   addcmd: {
     permission: 'moderator',
     cooldownS: 0,
+    usage: '!addcmd [-perm=level] [-cd=seconds] !name response',
+    description:
+      'Adds a custom command. Level is everyone, sub, vip, mod or broadcaster (everyone if left out); the cooldown is 5 seconds if left out.',
     run({ db, msg, args }) {
       const a = parseManageArgs(args);
       if (a.error) return a.error;
@@ -136,6 +149,8 @@ export const builtins: Record<string, Builtin> = {
   editcmd: {
     permission: 'moderator',
     cooldownS: 0,
+    usage: '!editcmd [-perm=level] [-cd=seconds] !name [new response]',
+    description: "Changes a custom command's response, level or cooldown.",
     run({ db, args }) {
       const a = parseManageArgs(args);
       if (a.error) return a.error;
@@ -152,6 +167,8 @@ export const builtins: Record<string, Builtin> = {
   delcmd: {
     permission: 'moderator',
     cooldownS: 0,
+    usage: '!delcmd !name',
+    description: 'Deletes a custom command.',
     run({ db, args }) {
       const name = args[0]?.replace(/^!/, '').toLowerCase();
       if (!name) return 'Usage: !delcmd !name';
@@ -164,6 +181,8 @@ export const builtins: Record<string, Builtin> = {
   seteventmsg: {
     permission: 'moderator',
     cooldownS: 0,
+    usage: `!seteventmsg ${EVENT_TYPES.join('|')} message`,
+    description: 'Sets the chat message the bot sends for a stream event.',
     run({ db, args }) {
       const type = args[0]?.toLowerCase();
       const template = args.slice(1).join(' ');
@@ -177,6 +196,8 @@ export const builtins: Record<string, Builtin> = {
   eventmsg: {
     permission: 'moderator',
     cooldownS: 0,
+    usage: `!eventmsg ${EVENT_TYPES.join('|')} [on|off]`,
+    description: "Shows a stream event's chat message, or turns it on or off.",
     run({ db, args }) {
       const type = args[0]?.toLowerCase();
       const toggle = args[1]?.toLowerCase();
@@ -196,6 +217,9 @@ export const builtins: Record<string, Builtin> = {
   setalert: {
     permission: 'moderator',
     cooldownS: 0,
+    usage: '!setalert [-vol=0-100] [-ms=milliseconds] image|- sound|- Reward Title',
+    description:
+      'Sets the overlay alert for a channel point reward. Use - for no image or no sound. -ms is how long an alert without a sound stays up (5000 if left out).',
     run({ db, args, alerts }) {
       const parsed = parseAlertArgs(args, alerts);
       if (parsed && 'error' in parsed) return parsed.error;
@@ -210,6 +234,8 @@ export const builtins: Record<string, Builtin> = {
   seteventalert: {
     permission: 'moderator',
     cooldownS: 0,
+    usage: `!seteventalert ${ALERT_EVENTS.join('|')} [-vol=0-100] [-ms=milliseconds] image|- sound|-`,
+    description: 'Sets the overlay alert for a stream event. The options work as in !setalert.',
     run({ db, args, alerts }) {
       const type = args[0]?.toLowerCase();
       const usage = `Usage: !seteventalert <${ALERT_EVENTS.join('|')}> [-vol=0-100] [-ms=milliseconds] image|- sound|- (- for none)`;
@@ -225,6 +251,8 @@ export const builtins: Record<string, Builtin> = {
   deleventalert: {
     permission: 'moderator',
     cooldownS: 0,
+    usage: `!deleventalert ${ALERT_EVENTS.join('|')}`,
+    description: "Deletes a stream event's overlay alert.",
     run({ db, args }) {
       const type = args[0]?.toLowerCase();
       if (!isAlertEvent(type)) return `Usage: !deleventalert <${ALERT_EVENTS.join('|')}>`;
@@ -235,6 +263,8 @@ export const builtins: Record<string, Builtin> = {
   delalert: {
     permission: 'moderator',
     cooldownS: 0,
+    usage: '!delalert Reward Title',
+    description: "Deletes a channel point reward's overlay alert.",
     run({ db, args }) {
       const rewardTitle = args.join(' ');
       if (!rewardTitle) return 'Usage: !delalert Reward Title';
@@ -245,6 +275,8 @@ export const builtins: Record<string, Builtin> = {
   alerts: {
     permission: 'moderator',
     cooldownS: 0,
+    usage: '!alerts',
+    description: 'Lists the overlay alerts for stream events and channel point rewards.',
     run({ db }) {
       const events = listEventAlerts(db).map((a) => describeAlert(a.eventType, a));
       const rewards = listAlerts(db).map((a) => describeAlert(a.rewardTitle, a));
@@ -263,6 +295,8 @@ export const builtins: Record<string, Builtin> = {
   testalert: {
     permission: 'moderator',
     cooldownS: 0,
+    usage: `!testalert ${ALERT_EVENTS.join('|')} or !testalert Reward Title`,
+    description: 'Plays an alert on the overlay without the event, for tuning its volume and timing.',
     run({ db, args, alerts }) {
       const name = args.join(' ');
       if (!name) return `Usage: !testalert <${ALERT_EVENTS.join('|')}> or !testalert Reward Title`;
@@ -279,6 +313,8 @@ export const builtins: Record<string, Builtin> = {
   commands: {
     permission: 'everyone',
     cooldownS: 5,
+    usage: '!commands',
+    description: 'Lists the commands you can use.',
     run({ db, level }) {
       const names = [
         ...Object.entries(builtins)

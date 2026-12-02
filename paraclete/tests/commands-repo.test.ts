@@ -1,6 +1,15 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { openDb, type Db } from '../src/db/index.js';
-import { addCommand, deleteCommand, getCommand, listCommands, recordUse, updateCommand } from '../src/db/commands.js';
+import { builtins } from '../src/core/commands/builtins.js';
+import {
+  addCommand,
+  deleteCommand,
+  getCommand,
+  listCommands,
+  recordUse,
+  syncBuiltins,
+  updateCommand,
+} from '../src/db/commands.js';
 
 let db: Db;
 beforeEach(() => {
@@ -53,5 +62,28 @@ describe('commands repo', () => {
     expect(recordUse(db, 'hello')).toBe(1);
     expect(recordUse(db, 'hello')).toBe(2);
     expect(getCommand(db, 'hello')?.useCount).toBe(2);
+  });
+});
+
+describe('builtin_commands', () => {
+  const rows = () => db.prepare('SELECT * FROM builtin_commands ORDER BY name').all();
+  const b = (usage: string) => ({ usage, description: 'Does it.', permission: 'moderator' as const, cooldownS: 0 });
+
+  it('replaces the table with the given built-ins', () => {
+    syncBuiltins(db, { a: b('!a'), gone: b('!gone') });
+    syncBuiltins(db, { a: b('!a x'), c: { ...b('!c'), permission: 'everyone', cooldownS: 10 } });
+    expect(rows()).toEqual([
+      { name: 'a', usage: '!a x', description: 'Does it.', permission: 'moderator', cooldown_s: 0 },
+      { name: 'c', usage: '!c', description: 'Does it.', permission: 'everyone', cooldown_s: 10 },
+    ]);
+  });
+
+  it('documents every real built-in', () => {
+    syncBuiltins(db, builtins);
+    expect(rows()).toHaveLength(Object.keys(builtins).length);
+    for (const [name, cmd] of Object.entries(builtins)) {
+      expect(cmd.usage, name).toMatch(new RegExp(`^!${name}( |$)`));
+      expect(cmd.description, name).toMatch(/^[A-Z].*\.$/);
+    }
   });
 });

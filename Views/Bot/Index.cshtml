@@ -1,0 +1,77 @@
+@using starfold_mobile.Controllers
+@model List<BotController.Command>?
+@{
+    Layout = null;
+    Dictionary<string, string> levels = new()
+    {
+        ["everyone"] = "Everyone", ["subscriber"] = "Subscriber", ["vip"] = "VIP",
+        ["moderator"] = "Moderator", ["broadcaster"] = "Broadcaster",
+    };
+    string[] modLevels = ["moderator", "broadcaster"];
+    (string Title, List<BotController.Command> Rows)[] sections = Model is null ? [] :
+    [
+        ("Viewer commands", Model.Where(c => !modLevels.Contains(c.Permission)).ToList()),
+        ("Moderator commands", Model.Where(c => modLevels.Contains(c.Permission)).ToList()),
+    ];
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Commands · Paraclete</title>
+    <link rel="icon" type="image/png" href="~/images/Talmy.png" />
+    <link rel="stylesheet" href="~/css/ezra.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="ezra-header">
+        <a href="/bot" class="ezra-brand">Paraclete</a>
+    </header>
+    <main class="ezra-main ezra-window">
+        <div class="ezra-window-bar" aria-hidden="true">
+            <span class="ezra-window-title">Commands</span>
+            <span class="ezra-window-buttons"><span>_</span><span>□</span><span>×</span></span>
+        </div>
+        <div class="ezra-window-body">
+            <h1>Commands</h1>
+            <p>Paraclete is the chat bot on <a href="https://www.twitch.tv/renaiparagonic">twitch.tv/renaiparagonic</a>. Type a command in chat. The cooldown is how long a command rests after anyone uses it.</p>
+            @if (Model is null)
+            {
+                <p class="ezra-meta">The command list isn't available yet.</p>
+            }
+            @foreach (var (title, rows) in sections)
+            {
+                <h2>@title</h2>
+                if (rows.Count == 0)
+                {
+                    <p class="ezra-meta">None yet.</p>
+                    continue;
+                }
+                <table class="bot-commands">
+                    <thead>
+                        <tr><th>Command</th><th>What it does</th><th>Level</th><th>Cooldown</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in rows)
+                        {
+                            <tr>
+                                <td><code>@(c.Usage ?? "!" + c.Name)</code></td>
+                                @if (c.Usage is null)
+                                {
+                                    <td>Responds: <span class="bot-response">@c.Text</span></td>
+                                }
+                                else
+                                {
+                                    <td>@c.Text</td>
+                                }
+                                <td data-label="Level">@levels.GetValueOrDefault(c.Permission, c.Permission)</td>
+                                <td data-label="Cooldown">@(c.CooldownS == 0 ? "None" : $"{c.CooldownS}s")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </main>
+</body>
+</html>

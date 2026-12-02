@@ -3,8 +3,10 @@ import { join } from 'node:path';
 import { ApiClient } from '@twurple/api';
 import { loadConfig } from './config.js';
 import { createAlertHandler, createAlertHub } from './core/alerts/alerts.js';
+import { builtins } from './core/commands/builtins.js';
 import { createCommandHandler } from './core/commands/registry.js';
 import { createEventHandler } from './core/events/handlers.js';
+import { syncBuiltins } from './db/commands.js';
 import { openDb } from './db/index.js';
 import { openEzra } from './ezra/db.js';
 import { createLogger } from './logger.js';
@@ -20,6 +22,7 @@ const log = createLogger(config.logLevel);
 log.info({ channel: config.channel, dbPath: config.dbPath }, 'paraclete starting');
 
 const db = openDb(config.dbPath);
+syncBuiltins(db, builtins);
 log.info('database ready');
 
 const { provider, userIds } = createAuthProvider(db, config, log);

@@ -60,4 +60,15 @@ export const migrations: string[] = [
     CHECK (image IS NOT NULL OR sound IS NOT NULL)
   );
   `,
+  `
+  -- The built-in commands, rewritten from the code at every startup, so
+  -- Starfold's /bot page can list them next to the custom commands.
+  CREATE TABLE builtin_commands (
+    name        TEXT PRIMARY KEY,
+    usage       TEXT NOT NULL,
+    description TEXT NOT NULL,
+    permission  TEXT NOT NULL,
+    cooldown_s  INTEGER NOT NULL
+  );
+  `,
 ];
