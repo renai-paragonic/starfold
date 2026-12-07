@@ -1,19 +1,31 @@
-﻿<!DOCTYPE html>
+﻿@{
+    string? Current(string path) => Context.Request.Path.Equals(path, StringComparison.OrdinalIgnoreCase) ? "page" : null;
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#0b0a1a" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <title>@ViewData["Title"]</title>
-    <link rel="preload" href="~/images/bg-image-mobile.jpg" as="image" fetchpriority="high" media="(max-width: 767px)" />
-    <link rel="preload" href="~/images/bg-image-desktop.jpg" as="image" fetchpriority="high" media="(min-width: 768px)" />
     <link rel="icon" type="image/png" href="~/images/Talmy.png" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/ezra.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
+    <header class="site-header">
+        <a href="/" class="ezra-brand">The Starfold</a>
+        <nav class="site-nav" aria-label="Site">
+            <a href="/" class="ezra-button" aria-current="@Current("/")">Home</a>
+            <a href="/ezra" class="ezra-button">Ezra</a>
+            <a href="/schedule" class="ezra-button" aria-current="@Current("/schedule")">Schedule</a>
+            <a href="/bot" class="ezra-button">Commands</a>
+            <a href="https://twitch.tv/renaiparagonic" class="ezra-button"><i class="fab fa-twitch"></i> Watch live</a>
+        </nav>
+    </header>
     @await RenderSectionAsync("PreContent", required: false)
     <main class="content">
         @RenderBody()

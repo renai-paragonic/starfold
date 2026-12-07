@@ -70,9 +70,9 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 **Starfold** is a personal home/bio page for the streamer Renai Paragonic. It's an ASP.NET Core 9 MVC app (`starfold_mobile` namespace). It may later also host an API for stream bots.
 
 ### Where things live
-- `Views/Home/Index.cshtml`: the only real page. All bio and accordion content is here.
-- `Views/Shared/_Layout.cshtml`: the page shell. It loads only `site.css`, `site.js`, and Font Awesome 6.4.2 from cdnjs.
-- `wwwroot/css/site.css`: all styling.
+- `Views/Home/Index.cshtml`: the homepage. All bio and accordion content is here. `Views/Home/Schedule.cshtml` is the `/schedule` page (a stub for now).
+- `Views/Shared/_Layout.cshtml`: the page shell, with the site nav. It loads Font Awesome 6.4.2 from cdnjs, then `ezra.css`, `site.css` and `site.js`.
+- `wwwroot/css/site.css`: the homepage's styles. It builds on `ezra.css`, which holds the shared 90s look (starfield, palette, windows, beveled buttons). Plan and status of the revamp are in `ProjectPlans/homepage.md` (local only).
 - `wwwroot/js/site.js`: all behavior. Vanilla JS, no frameworks.
 - `wwwroot/images/`: artwork. `Talmy Overdrive.gif` has a space in its name, so keep references to it exact.
 - **Ezra** (notes feature): plan and status in `ProjectPlans/ezra.md`. It's local only (git-ignored, since it holds local paths and droplet details), so a fresh clone doesn't have it. Code in `Data/EzraDbContext.cs`, `Data/Migrations/`, `Models/Ezra/`, `Controllers/Ezra/`, `Views/Ezra/`, and `Bible/` (book data, the reference parser, and the Strong's parser and lexicon reader; `BibleBooks.Data.cs` is generated, so see the plan before editing it). The Strong's lexicon data isn't committed (CC BY-SA): it's downloaded to `App_Data/strongs/` and loaded with `dotnet run -- import-strongs App_Data/strongs` (see the plan).
@@ -82,13 +82,12 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 ### Layout rules
 - There are two separate layouts, split at **767px / 768px**. Mobile styles live in `@media (max-width: 767px)` and desktop styles in `@media (min-width: 768px)`. Put each change in the block it applies to.
-- The breakpoint variables in `:root` don't work inside media queries. Use the literal pixel values.
-- Mobile is a fixed, non-scrolling screen: the profile takes 37vh and the bio the rest. Any new mobile content must fit without overflow.
-- On desktop, the profile takes 40% and the bio 60%. The accordion shows only on desktop; mobile hides it.
-- Keep both `100dvh` and its `100vh` fallback where they already appear.
+- CSS variables don't work inside media queries. Use the literal pixel values.
+- Mobile is one scrolling column: the profile (37vh), then the About window, then the FAQ window.
+- On desktop, the profile takes the left 40% and stays in view (sticky) while the windows on the right 60% scroll.
 
 ### Interactions that must keep working
-- **Profile image:** a press (or a hover on desktop) swaps `profile-default` for `profile-press` by adding `.pressed` for 2.5s. The two images are absolutely positioned with hand-tuned transforms, so don't change their offsets or scales unless asked.
+- **Profile image:** a press (or a hover on desktop) swaps `profile-default` for `profile-press`; a press adds `.pressed` for 2.5s. The swap is a block transition in `site.js` (a checkerboard of block masks on both images; `.dissolving` adds a jitter and a holy flash), so there's no CSS `:hover` rule for it. An interlaced-GIF pattern is kept beside it in `PATTERNS` as an alternative. The two images are absolutely positioned with hand-tuned transforms, so don't change their offsets or scales unless asked.
 - **Talmy sheep:** clicking a sheep makes it jump. After 10 total clicks that include both sheep, the "Talmy Overdrive" easter egg takes over the page. The left sheep is mirrored with `scaleX(-1)`, so every jump keyframe has to keep that flip (and the desktop `scale(2.10)`).
 - **Accordion:** only one item can be open at a time, and items above the open one collapse (via `:has`).
 

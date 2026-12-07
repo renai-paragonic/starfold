@@ -1,176 +1,62 @@
-:root {
-  /* Colors */
-  --primary-color: #258cfb;
-  --text-color: #333;
-  --background-color: #a8a5d4;
-  --bg-image-mobile: url('../images/bg-image-mobile.jpg');
-  --bg-image-desktop: url('../images/bg-image-desktop.jpg');
-  
-  /* Spacing */
-  --content-padding: 1.5rem;
-  
-  /* Breakpoints */
-  --mobile-width: 767px;
-  --tablet-width: 768px;
-  --desktop-width: 1024px;
-  
-  /* Container widths */
-  --mobile-container: 100%;
-  --tablet-container: 750px;
-  --desktop-container: 960px;
-  --max-container: 1140px;
-}
-
-html {
-  font-size: 16px;
-  height: 100%;
-  -webkit-text-size-adjust: 100%;
-}
+/* Homepage and schedule. Builds on ezra.css (loaded first): the starfield,
+   palette, windows, beveled buttons and brand all come from there. */
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, sans-serif;
-  line-height: 1.6;
-  margin: 0;
-  padding: 0;
-  height: 100vh;
-  color: var(--text-color);
-  background-image: var(--bg-image-mobile);
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
-  background-repeat: no-repeat;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  font-size: 16px;
+}
+
+/* Header and nav: on the starfield, like Ezra's header. */
+.site-header {
   display: flex;
-  flex-direction: column;
-  will-change: background-image;
-  contain: paint;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 16px;
 }
 
-@media (min-width: 768px) {
-  body {
-    background-image: var(--bg-image-desktop);
-  }
-}
-
-/* Base shared styles */
-.content {
+.site-nav {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
-/* Mobile Styles */
-@media (max-width: 767px) {
-  .content {
-    height: 100dvh; /* Dynamic viewport height */
-    height: 100vh; /* Fallback */
-    max-width: var(--max-width);
-    margin: 0;
-    padding: var(--content-padding);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  .profile-image-container {
-    position: relative;
-    width: 100%;
-    height: 35vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-  }
-
-  .profile-image {
-    width: auto;
-    height: 100%;
-    max-height: 35vh;
-    object-fit: contain;
-    object-position: center;
-    display: block;
-    margin: 0 auto;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-    transition: opacity 0.15s ease;
-    -webkit-tap-highlight-color: transparent;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-
-  .profile-default {
-    transform: translateX(2rem);
-  }
-
-  .profile-press {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    opacity: 0;
-    pointer-events: none;
-    transform: translate(-50%, -50%) translateX(2.3rem) scale(1.07);
-    transform-origin: center;
-    will-change: transform, opacity;
-  }
-
-  .profile-image-container.pressed .profile-press,
-  .profile-image-container:hover .profile-press {
-    opacity: 1;
-  }
-
-  .profile-image-container.pressed .profile-default,
-  .profile-image-container:hover .profile-default {
-    opacity: 0;
-  }
-
-  .profile-section {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 37vh;
-  }
-
-  .bio {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    background-color: rgba(237, 203, 152, .75);
-    margin: 0;
-    margin-left: calc(-1 * var(--content-padding));
-    margin-right: calc(-1 * var(--content-padding));
-    padding: var(--content-padding);
-    width: calc(100% + (var(--content-padding) * 2));
-    box-sizing: border-box;
-    word-wrap: break-word;
-    overflow-wrap: break-word;
-    height: calc(100dvh - 37vh);
-    height: calc(100vh - 37vh); /* Fallback */
-  }
-
-  .bio h1 {
-    margin: 0;
-    padding-top: 0.25vh;
-    margin-bottom: 0.50rem;
-  }
-
-  .bio p {
-    margin: 0;
-    font-size: 0.95rem;
-    margin-bottom: 0.95rem;
-  }
-
-  .social-container {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 2rem;
-    padding: 0;
-  }
+.site-nav .ezra-button {
+  font-weight: 400;
 }
 
-/* Hide accordion by default (mobile) */
-.accordion {
-  display: none;
+/* The current page's button stays pressed in. */
+.site-nav .ezra-button[aria-current] {
+  border-color: var(--ezra-shade) var(--ezra-light) var(--ezra-light) var(--ezra-shade);
+  background: var(--ezra-bg);
+  font-weight: 700;
+}
+
+.ezra-window a {
+  color: var(--ezra-accent);
+}
+
+.ezra-window a:visited {
+  color: var(--ezra-visited);
+}
+
+/* About window */
+.bio h1 {
+  margin: 0 0 12px;
+  font: italic 700 1.75rem/1.2 var(--ezra-read);
+}
+
+.bio p {
+  margin: 0 0 1em;
+  font: 1.05rem/1.6 var(--ezra-read);
+}
+
+.social-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  padding: 12px 0 4px;
 }
 
 .social-links {
@@ -178,6 +64,35 @@ body {
   gap: clamp(1rem, 2vw, 2rem);
   flex-wrap: wrap;
   justify-content: center;
+}
+
+/* Social links: square beveled buttons; hover is Win95 selection blue. */
+.social-links a,
+.social-links a:visited {
+  width: 3rem;
+  height: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid;
+  border-color: var(--ezra-light) var(--ezra-shade) var(--ezra-shade) var(--ezra-light);
+  background: var(--ezra-face);
+  color: var(--ezra-fg);
+  text-decoration: none;
+}
+
+.social-links a:hover,
+.social-links a:focus-visible {
+  background: var(--ezra-accent);
+  color: #fff;
+}
+
+.social-links a:active {
+  border-color: var(--ezra-shade) var(--ezra-light) var(--ezra-light) var(--ezra-shade);
+}
+
+.social-links a i {
+  font-size: 1.5rem;
 }
 
 .talmy-image {
@@ -202,43 +117,6 @@ body {
   animation: jumpFlipped 0.8s ease forwards;
 }
 
-.social-links a {
-  color: var(--text-color);
-  text-decoration: none;
-  width: 3rem;
-  height: 3rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid currentColor;
-  border-radius: 50%;
-  transition: all 0.3s ease;
-  position: relative;
-  overflow: hidden;
-}
-
-.social-links a:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-}
-
-.social-links a:active {
-  transform: translateY(-1px);
-}
-
-.social-links a i {
-  font-size: 1.5rem;
-}
-
-.social-links a:hover i {
-  animation: bounce 0.5s ease;
-}
-
-@keyframes bounce {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
-}
-
 @keyframes jump {
   0% { transform: translateY(0); }
   50% { transform: translateY(-3em); }
@@ -251,246 +129,259 @@ body {
   100% { transform: translateY(0) scaleX(-1); }
 }
 
-/* Small mobile adjustments */
-@media (max-width: 480px) {
-  .content {
-    padding: var(--content-padding) 1rem;
+/* FAQ window: each question is a beveled button; the answer opens in a
+   sunken white pane. One open at a time (site.js); items above it collapse. */
+.accordion-item + .accordion-item {
+  margin-top: 6px;
+}
+
+.accordion-item:has(~ .accordion-item.active) {
+  display: none;
+}
+
+.accordion-header {
+  width: 100%;
+  padding: 8px 12px;
+  border: 2px solid;
+  border-color: var(--ezra-light) var(--ezra-shade) var(--ezra-shade) var(--ezra-light);
+  background: var(--ezra-face);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  color: var(--ezra-fg);
+  font: 700 15px var(--ezra-ui);
+  text-align: left;
+}
+
+.accordion-item.active .accordion-header {
+  border-color: var(--ezra-shade) var(--ezra-light) var(--ezra-light) var(--ezra-shade);
+  background: var(--ezra-bg);
+}
+
+.accordion-header i {
+  flex: none;
+}
+
+.accordion-item.active .accordion-header i {
+  transform: rotate(180deg);
+}
+
+.accordion-content {
+  display: none;
+  margin-top: 4px;
+  padding: 4px 12px;
+  border: 2px solid;
+  border-color: var(--ezra-shade) var(--ezra-light) var(--ezra-light) var(--ezra-shade);
+  background: #fff;
+  font: 1rem/1.5 var(--ezra-read);
+}
+
+.accordion-item.active .accordion-content {
+  display: block;
+}
+
+.accordion-content ol {
+  padding-left: 1.4em;
+}
+
+.accordion-content li {
+  margin-bottom: 0.5em;
+}
+
+/* Schedule stub: construction tape above and below the notice. */
+.schedule {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.schedule h1 {
+  margin: 0 0 12px;
+  font-size: 22px;
+}
+
+.schedule p {
+  font-size: 15px;
+}
+
+.under-construction {
+  height: 14px;
+  margin: 12px 0;
+  border: 1px solid #000;
+  background: repeating-linear-gradient(-45deg, #f2c200 0 14px, #111 14px 28px);
+}
+
+/* Profile image: the two images' offsets and scales are hand-tuned. */
+.profile-image-container {
+  cursor: pointer;
+}
+
+/* Block transition (site.js): each image is masked to its share of the
+   blocks. While they swap, the picture jitters sideways, and a holy flash
+   lands as the last blocks fill in. */
+.profile-image {
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.profile-image-container.dissolve-ready .profile-press {
+  opacity: 1;
+}
+
+/* The jitter is on the container and the flash on the images, so the two
+   animations don't override each other. */
+.profile-image-container.dissolving {
+  animation: jitter 0.16s steps(1) infinite;
+}
+
+.profile-image-container.dissolving .profile-image {
+  animation: holy-flash 0.36s ease-in forwards;
+}
+
+@keyframes jitter {
+  0% { transform: translateX(-6px); }
+  25% { transform: translateX(5px); }
+  50% { transform: translateX(-2px) skewX(4deg); }
+  75% { transform: translateX(3px); }
+}
+
+@keyframes holy-flash {
+  0%, 60% { filter: none; }
+  85% { filter: brightness(2.2) drop-shadow(0 0 24px #f3dcae); }
+  100% { filter: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-image-container.dissolving,
+  .profile-image-container.dissolving .profile-image {
+    animation: none;
   }
 }
 
-/* For very tall screens */
-@media (min-aspect-ratio: 16/9) {
-  .profile-image {
-    height: 35vh;
-  }
-  
-  .content {
-    min-height: 65vh;
-  }
+.talmy-overdrive {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: black;
+  z-index: 9999;
 }
 
-/* Desktop Styles */
-@media (min-width: 768px) {
-  /* All desktop-specific styles will go here */
-  /* This ensures we don't affect the mobile layout */
-  
-  :root {
-    /* Adjust some variables for desktop if needed */
-    --content-padding: 2rem;
+.talmy-overdrive img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* Mobile: one scrolling column. Renai, then About, then FAQ. */
+@media (max-width: 767px) {
+  .site-header {
+    justify-content: center;
+    padding: 8px;
   }
 
-  body {
-    overflow-y: hidden; /* Ensure full-height layout */
+  .ezra-brand {
+    font-size: 22px;
+  }
+
+  .site-nav {
+    justify-content: center;
+  }
+
+  .site-nav .ezra-button {
+    padding: 3px 8px;
+    font-size: 13px;
   }
 
   .content {
-    height: 100vh;
+    padding: 0 8px 16px;
+  }
+
+  .profile-section {
     width: 100%;
-    padding: 0;
-    background-color: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 37vh;
+  }
+
+  .profile-image-container {
+    position: relative;
+    width: 100%;
+    height: 35vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .profile-image {
+    width: auto;
+    height: 100%;
+    max-height: 35vh;
+    object-fit: contain;
+    object-position: center;
+    display: block;
+    margin: 0 auto;
+    transition: opacity 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .profile-default {
+    transform: translateX(2rem);
+  }
+
+  .profile-press {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -50%) translateX(2.3rem) scale(1.07);
+    transform-origin: center;
+    will-change: transform, opacity;
+  }
+
+  .home-column {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .bio h1 {
+    font-size: 1.4rem;
+  }
+
+  .bio p {
+    font-size: 1rem;
+  }
+}
+
+/* Desktop: Renai on the left 40% (stays in view while the page scrolls),
+   the windows on the right 60%. */
+@media (min-width: 768px) {
+  .content {
+    padding: 0 24px 24px 0;
   }
 
   .desktop-layout {
     display: flex;
-    flex-direction: row;
-    width: 100%;
-    height: 100vh;
-    background-color: transparent;
+    align-items: flex-start;
   }
 
   .profile-section {
+    position: sticky;
+    top: 0;
     width: 40%;
     height: 100vh;
-    padding: var(--content-padding);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: transparent;
-    position: relative;
-  }
-
-  .profile-image-container {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .bio {
-    width: 60%;
-    height: 100vh;
-    background-color: rgba(237, 203, 152, .75);
-    padding: var(--content-padding);
-    padding-top: calc(var(--content-padding) * 2.5);
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 2vh;
-  }
-
-  .bio h1 {
-    font-size: 2.75em;
-    margin: 0;
-  }
-
-  .bio p {
-    font-size: calc(0.95rem * 1.35);
-    margin: 0;
-  }
-
-  .talmy-image {
-    width: 2.5rem;
-    height: 2.5rem;
-    transform: scale(2.10);
-  }
-
-  .talmy-left {
-    transform: scaleX(-1) scale(2.10);
-  }
-
-  .talmy-image.jumping {
-    animation: jumpDesktop 0.8s ease forwards;
-  }
-
-  .talmy-left.jumping {
-    animation: jumpFlippedDesktop 0.8s ease forwards;
-  }
-
-  @keyframes jumpDesktop {
-    0% { transform: scale(2.10); }
-    50% { transform: translateY(-3em) scale(2.10); }
-    100% { transform: scale(2.10); }
-  }
-
-  @keyframes jumpFlippedDesktop {
-    0% { transform: scaleX(-1) scale(2.10); }
-    50% { transform: translateY(-3em) scaleX(-1) scale(2.10); }
-    100% { transform: scaleX(-1) scale(2.10); }
-  }
-
-  .social-container {
-    align-items: center;
-    margin-bottom: 2vh;
-    display: flex;
-    justify-content: center;
-    margin-top: 3vh;
-    width: 100%;
-    gap: 2rem;
-  }
-
-  .social-links {
-    display: flex;
-    gap: 2rem;
-    justify-content: center;
-  }
-
-  /* Accordion styles */
-  .accordion {
-    display: block;
-    width: 100%;
-    flex-shrink: 0;
-  }
-
-  .accordion-item {
-    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-    transition: opacity 0.3s ease-out, height 0.3s ease-out;
-    opacity: 1;
-    height: auto;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .accordion-item:last-child {
-    border-bottom: none;
-  }
-
-  /* Hide items above the active one */
-  .accordion-item:has(~ .accordion-item.active) {
-    height: 0;
-    opacity: 0;
-    border: none;
-    padding: 0;
-  }
-
-  .accordion-item.active,
-  .accordion-item.active ~ .accordion-item {
-    opacity: 1;
-    height: auto;
-  }
-
-  .accordion-header {
-    width: 100%;
-    padding: 1rem;
-    background: transparent;
-    border: none;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    cursor: pointer;
-    font-family: 'Courier New', Courier, monospace;
-    font-size: 1.3em;
-    color: var(--text-color);
-    transition: background-color 0.3s ease;
-  }
-
-  .accordion-header:hover {
-    background-color: rgba(168, 165, 212, 0.2);
-  }
-
-  .accordion-header i {
-    transition: transform 0.3s ease;
-  }
-
-  .accordion-item.active .accordion-header i {
-    transform: rotate(180deg);
-  }
-
-  .accordion-content {
-    max-height: 0;
-    overflow: hidden;
-    transition: all 0.3s ease-out;
-    padding: 0 1rem;
-    opacity: 0;
-  }
-
-  .accordion-item.active .accordion-content {
-    max-height: 25vh;
-    padding: 1rem;
-    overflow-y: auto;
-    opacity: 1;
-  }
-
-  .accordion-content p {
-    font-size: clamp(1.1rem, 1.5vh, 1.4rem);
-    line-height: 1.5;
-  }
-
-  .accordion-content ol {
-    font-size: clamp(1.1rem, 1.5vh, 1.4rem);
-    line-height: 1.5;
-    padding-left: 1.2em;
-  }
-
-  .accordion-content li {
-    margin-bottom: 0.5em;
-  }
-
-  /* Additional responsive adjustments for smaller desktop screens */
-  @media (min-width: 768px) and (max-height: 800px) {
-    .accordion-item.active .accordion-content {
-      max-height: 30vh;
-    }
-    
-    .accordion-content p,
-    .accordion-content ol {
-      font-size: clamp(0.85rem, 1.4vh, 1rem);
-      line-height: 1.4;
-    }
   }
 
   .profile-image-container {
@@ -527,40 +418,68 @@ body {
     pointer-events: none;
   }
 
-  .profile-image-container.pressed .profile-press,
-  .profile-image-container:hover .profile-press {
-    opacity: 1;
+  .home-column {
+    width: 60%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
   }
 
-  .profile-image-container.pressed .profile-default,
-  .profile-image-container:hover .profile-default {
-    opacity: 0;
-    width: auto;
-    height: auto;
-    object-fit: contain;
-  }
-
-  /* Adjust spacing for the new layout */
   .bio h1 {
-    margin-top: 0;
+    font-size: 2.25rem;
   }
-}
 
-.talmy-overdrive {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: black;
-  z-index: 9999;
-}
+  .bio p {
+    font-size: 1.2rem;
+  }
 
-.talmy-overdrive img {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
+  .social-container {
+    padding: 2.5rem 0 1.5rem;
+  }
+
+  .social-links {
+    gap: 2rem;
+  }
+
+  .talmy-image {
+    width: 2.5rem;
+    height: 2.5rem;
+    transform: scale(2.10);
+  }
+
+  .talmy-left {
+    transform: scaleX(-1) scale(2.10);
+  }
+
+  .talmy-image.jumping {
+    animation: jumpDesktop 0.8s ease forwards;
+  }
+
+  .talmy-left.jumping {
+    animation: jumpFlippedDesktop 0.8s ease forwards;
+  }
+
+  @keyframes jumpDesktop {
+    0% { transform: scale(2.10); }
+    50% { transform: translateY(-3em) scale(2.10); }
+    100% { transform: scale(2.10); }
+  }
+
+  @keyframes jumpFlippedDesktop {
+    0% { transform: scaleX(-1) scale(2.10); }
+    50% { transform: translateY(-3em) scaleX(-1) scale(2.10); }
+    100% { transform: scaleX(-1) scale(2.10); }
+  }
+
+  .accordion-header {
+    font-size: 16px;
+  }
+
+  .accordion-content {
+    font-size: 1.1rem;
+  }
+
+  .schedule {
+    margin-left: 24px;
+  }
 }
