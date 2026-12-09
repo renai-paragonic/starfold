@@ -208,6 +208,198 @@ namespace starfold_mobile.Data.Migrations
                     b.ToTable("ezra_tags", (string)null);
                 });
 
+            modelBuilder.Entity("starfold_mobile.Models.Schedule.ScheduleDay", b =>
+                {
+                    b.Property<int>("Weekday")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("weekday");
+
+                    b.Property<string>("GuestName")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("guest_name");
+
+                    b.Property<string>("GuestUrl")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("guest_url");
+
+                    b.Property<int?>("Icon1Id")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("icon1_id");
+
+                    b.Property<int?>("Icon2Id")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("icon2_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("kind");
+
+                    b.Property<int>("LengthMinutes")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("length_minutes");
+
+                    b.Property<int?>("OffPanelId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("off_panel_id");
+
+                    b.Property<string>("Series")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("series");
+
+                    b.Property<TimeOnly?>("StartTime")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("start_time");
+
+                    b.Property<string>("Topic")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("topic");
+
+                    b.HasKey("Weekday");
+
+                    b.HasIndex("Icon1Id");
+
+                    b.HasIndex("Icon2Id");
+
+                    b.HasIndex("OffPanelId");
+
+                    b.ToTable("schedule_days", (string)null);
+                });
+
+            modelBuilder.Entity("starfold_mobile.Models.Schedule.ScheduleException", b =>
+                {
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("date");
+
+                    b.Property<string>("GuestName")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("guest_name");
+
+                    b.Property<string>("GuestUrl")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("guest_url");
+
+                    b.Property<int?>("Icon1Id")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("icon1_id");
+
+                    b.Property<int?>("Icon2Id")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("icon2_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("kind");
+
+                    b.Property<int>("LengthMinutes")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("length_minutes");
+
+                    b.Property<int?>("OffPanelId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("off_panel_id");
+
+                    b.Property<string>("Series")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("series");
+
+                    b.Property<TimeOnly?>("StartTime")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("start_time");
+
+                    b.Property<string>("Topic")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("topic");
+
+                    b.HasKey("Date");
+
+                    b.HasIndex("Icon1Id");
+
+                    b.HasIndex("Icon2Id");
+
+                    b.HasIndex("OffPanelId");
+
+                    b.ToTable("schedule_exceptions", (string)null);
+                });
+
+            modelBuilder.Entity("starfold_mobile.Models.Schedule.ScheduleImage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("content_type");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("created_utc");
+
+                    b.Property<byte[]>("Data")
+                        .IsRequired()
+                        .HasColumnType("BLOB")
+                        .HasColumnName("data");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("schedule_images", (string)null);
+                });
+
+            modelBuilder.Entity("starfold_mobile.Models.Schedule.ScheduleOffPanel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Layout")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("layout");
+
+                    b.Property<string>("Lettering")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("lettering");
+
+                    b.Property<string>("Phrase")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("phrase");
+
+                    b.Property<int?>("Sprite1Id")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("sprite1_id");
+
+                    b.Property<int?>("Sprite2Id")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("sprite2_id");
+
+                    b.Property<int?>("Sprite3Id")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("sprite3_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Sprite1Id");
+
+                    b.HasIndex("Sprite2Id");
+
+                    b.HasIndex("Sprite3Id");
+
+                    b.ToTable("schedule_off_panels", (string)null);
+                });
+
             modelBuilder.Entity("ezra_note_strongs", b =>
                 {
                     b.HasOne("starfold_mobile.Models.Ezra.Note", null)
@@ -247,6 +439,60 @@ namespace starfold_mobile.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Note");
+                });
+
+            modelBuilder.Entity("starfold_mobile.Models.Schedule.ScheduleDay", b =>
+                {
+                    b.HasOne("starfold_mobile.Models.Schedule.ScheduleImage", null)
+                        .WithMany()
+                        .HasForeignKey("Icon1Id")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("starfold_mobile.Models.Schedule.ScheduleImage", null)
+                        .WithMany()
+                        .HasForeignKey("Icon2Id")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("starfold_mobile.Models.Schedule.ScheduleOffPanel", null)
+                        .WithMany()
+                        .HasForeignKey("OffPanelId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("starfold_mobile.Models.Schedule.ScheduleException", b =>
+                {
+                    b.HasOne("starfold_mobile.Models.Schedule.ScheduleImage", null)
+                        .WithMany()
+                        .HasForeignKey("Icon1Id")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("starfold_mobile.Models.Schedule.ScheduleImage", null)
+                        .WithMany()
+                        .HasForeignKey("Icon2Id")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("starfold_mobile.Models.Schedule.ScheduleOffPanel", null)
+                        .WithMany()
+                        .HasForeignKey("OffPanelId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("starfold_mobile.Models.Schedule.ScheduleOffPanel", b =>
+                {
+                    b.HasOne("starfold_mobile.Models.Schedule.ScheduleImage", null)
+                        .WithMany()
+                        .HasForeignKey("Sprite1Id")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("starfold_mobile.Models.Schedule.ScheduleImage", null)
+                        .WithMany()
+                        .HasForeignKey("Sprite2Id")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("starfold_mobile.Models.Schedule.ScheduleImage", null)
+                        .WithMany()
+                        .HasForeignKey("Sprite3Id")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("starfold_mobile.Models.Ezra.Note", b =>
