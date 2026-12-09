@@ -49,7 +49,8 @@ public static class ScheduleCalendar
             .MinBy(c => c.StartUtc);
     }
 
-    private static DatedCard Place(DateOnly date, ScheduleCard? card)
+    // A card on a date, with its UTC start and end if it's a timed stream.
+    public static DatedCard Place(DateOnly date, ScheduleCard? card)
     {
         if (card is not { Kind: CardKind.Stream, StartTime: { } start })
             return new DatedCard(date, card, null, null);

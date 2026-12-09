@@ -1,0 +1,139 @@
+@using starfold_mobile.Controllers
+@using starfold_mobile.Models.Schedule
+@model ScheduleEditController.WeekModel
+@{
+    Layout = "_EzraLayout";
+    ViewData["Title"] = "Week editor";
+    var prev = Model.Sunday.AddDays(-7);
+    var next = Model.Sunday.AddDays(7);
+    string Week(DateOnly d) => $"/schedule/edit?week={ScheduleEditController.Slug(d)}";
+}
+@section Head {
+    <link rel="stylesheet" href="~/css/schedule.css" asp-append-version="true" />
+    <script src="~/js/schedule-admin.js" asp-append-version="true" defer></script>
+}
+<h1>Week of @Model.Sunday.ToString("M/d/yyyy", System.Globalization.CultureInfo.InvariantCulture)</h1>
+<partial name="_ScheduleAdminNav" />
+<p class="schedule-week-nav">
+    @if (prev >= Model.ThisWeek)
+    {
+        <a href="@Week(prev)">← Week of @prev.ToString("M/d", System.Globalization.CultureInfo.InvariantCulture)</a>
+    }
+    @if (Model.Sunday != Model.ThisWeek)
+    {
+        <a href="@Week(Model.ThisWeek)">This week</a>
+    }
+    <a href="@Week(next)">Week of @next.ToString("M/d", System.Globalization.CultureInfo.InvariantCulture) →</a>
+</p>
+@if (TempData["Message"] is string message)
+{
+    <p class="ezra-notice" role="status">@message</p>
+}
+
+@* The panel library, for the off-day preview to copy from. *@
+@foreach (var panel in Model.Panels)
+{
+    <template data-panel-template="@panel.Id"><partial name="_OffPanel" model="panel" /></template>
+}
+
+@foreach (var day in Model.Days)
+{
+    var card = day.Placed.Card;
+    var slug = ScheduleEditController.Slug(day.Placed.Date);
+    var label = ScheduleEditController.Label(day.Placed.Date);
+    var weekday = day.Placed.Date.DayOfWeek;
+    var isStream = card?.Kind == CardKind.Stream;
+    var panel = Model.Panels.FirstOrDefault(p => p.Id == card?.OffPanelId);
+    var tab = day.Placed.Date.ToString("dddd M/d", System.Globalization.CultureInfo.InvariantCulture);
+    <details class="schedule-day" id="day-@slug" open="@(day.Placed.Date == Model.Open || day.Error is not null)">
+        <summary>
+            <strong>@label</strong>
+            <span class="ezra-meta">@(card is null ? "Not set" : isStream ? $"Stream {card.StartTime?.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)} {card.Series}" : $"Off {panel?.Phrase}")</span>
+            @if (day.IsException)
+            {
+                <span class="schedule-exception-badge">This day only</span>
+            }
+        </summary>
+        @if (day.Error is not null)
+        {
+            <p class="ezra-error" role="alert">@day.Error</p>
+        }
+        <div class="schedule-editor">
+            <form method="post" asp-action="Save" asp-route-date="@slug" class="schedule-form" data-day-form>
+                <fieldset class="schedule-kind">
+                    <legend>This day is</legend>
+                    <label><input type="radio" name="Kind" value="Stream" checked="@isStream" /> a stream</label>
+                    <label><input type="radio" name="Kind" value="Off" checked="@(!isStream)" /> an off day</label>
+                </fieldset>
+                <div data-kind="Stream" hidden="@(!isStream)">
+                    <label>Start time (Central)
+                        <input type="time" name="StartTime" value="@card?.StartTime?.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)" />
+                    </label>
+                    <label>Length in hours
+                        <input type="number" name="LengthHours" min="0.5" max="12" step="0.5"
+                               value="@(((card?.LengthMinutes ?? 180) / 60m).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))" />
+                    </label>
+                    <label>Series <input type="text" name="Series" value="@card?.Series" maxlength="80" /></label>
+                    <label>Topic <input type="text" name="Topic" value="@card?.Topic" maxlength="120" /></label>
+                    <label>Guest <input type="text" name="GuestName" value="@card?.GuestName" maxlength="60" /></label>
+                    <label>Guest link <input type="url" name="GuestUrl" value="@card?.GuestUrl" maxlength="300" placeholder="https://twitch.tv/name" /></label>
+                    @foreach (var (field, current, text) in new[] { ("Icon1Id", card?.Icon1Id, "Left icon"), ("Icon2Id", card?.Icon2Id, "Right icon") })
+                    {
+                        <label>@text
+                            <select name="@field" data-icon="@field[4]">
+                                <option value="">(none)</option>
+                                @foreach (var image in Model.Images)
+                                {
+                                    <option value="@image.Id" selected="@(image.Id == current)">@image.Name</option>
+                                }
+                            </select>
+                        </label>
+                    }
+                </div>
+                <div data-kind="Off" hidden="@isStream">
+                    <label>Panel
+                        <select name="OffPanelId">
+                            <option value="">(no panel)</option>
+                            @foreach (var p in Model.Panels)
+                            {
+                                <option value="@p.Id" selected="@(p.Id == card?.OffPanelId)">@p.Phrase</option>
+                            }
+                        </select>
+                    </label>
+                    @if (Model.Panels.Count == 0)
+                    {
+                        <p class="ezra-meta">No panels yet. <a href="/schedule/panels/new">Build one</a>.</p>
+                    }
+                </div>
+                <div class="schedule-save">
+                    <button type="submit" name="scope" value="date" class="ezra-button">Save for @label only</button>
+                    <button type="submit" name="scope" value="every" class="ezra-button">Save for every @weekday</button>
+                </div>
+            </form>
+            <div class="schedule-preview" data-day-preview>
+                <p class="ezra-meta">Preview</p>
+                <div class="sched-card @(isStream ? "sched-stream" : "sched-off")" data-card>
+                    <span class="sched-tab @(isStream ? "sched-tab-stream" : "sched-tab-off")" data-tab>@tab</span>
+                    <div data-kind="Stream" hidden="@(!isStream)"><partial name="_StreamBody" model="day.Placed" /></div>
+                    <div data-kind="Off" data-panel-slot hidden="@isStream">
+                        @if (panel is not null)
+                        {
+                            <partial name="_OffPanel" model="panel" />
+                        }
+                        else
+                        {
+                            <div class="sched-body sched-panel"></div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+        @if (day.IsException)
+        {
+            <form method="post" asp-action="Reset" asp-route-date="@slug" class="schedule-reset"
+                  data-confirm="Drop the changes for @label and go back to the usual @weekday?">
+                <button type="submit" class="ezra-button">Back to the usual @weekday</button>
+            </form>
+        }
+    </details>
+}

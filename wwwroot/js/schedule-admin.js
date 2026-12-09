@@ -21,3 +21,51 @@ document.querySelectorAll('[data-panel-form]').forEach((form) => {
     form.addEventListener('input', update);
     form.addEventListener('change', update);
 });
+
+// Week editor: each day's preview card (_StreamBody.cshtml or a copy of the
+// chosen panel's template) follows its form.
+document.querySelectorAll('[data-day-form]').forEach((form) => {
+    const preview = form.closest('.schedule-editor').querySelector('[data-day-preview]');
+    const card = preview.querySelector('[data-card]');
+    const tab = preview.querySelector('[data-tab]');
+    const slot = preview.querySelector('[data-panel-slot]');
+    const q = (sel) => preview.querySelector(sel);
+    const value = (name) => form.elements[name].value.trim();
+    let panelId = form.elements.OffPanelId.value;
+
+    const update = () => {
+        const stream = form.elements.Kind.value === 'Stream';
+        form.querySelectorAll('[data-kind]').forEach((el) => { el.hidden = (el.dataset.kind === 'Stream') !== stream; });
+        preview.querySelectorAll('[data-kind]').forEach((el) => { el.hidden = (el.dataset.kind === 'Stream') !== stream; });
+        card.className = `sched-card ${stream ? 'sched-stream' : 'sched-off'}`;
+        tab.className = `sched-tab ${stream ? 'sched-tab-stream' : 'sched-tab-off'}`;
+
+        q('[data-time]').textContent = value('StartTime') ? `${value('StartTime')} CT` : 'Time TBD';
+        form.querySelectorAll('select[data-icon]').forEach((select) => {
+            const img = q(`img[data-icon="${select.dataset.icon}"]`);
+            img.hidden = !select.value;
+            if (select.value) img.src = `/schedule/img/${select.value}`;
+            else img.removeAttribute('src');
+        });
+        const series = q('[data-series]');
+        series.textContent = value('Series');
+        series.hidden = !value('Series');
+        const guest = value('GuestName');
+        q('[data-topic]').textContent = value('Topic');
+        q('[data-guest-wrap]').hidden = !guest;
+        const link = q('[data-guest]');
+        link.textContent = guest;
+        if (value('GuestUrl')) link.href = value('GuestUrl');
+        else link.removeAttribute('href');
+        q('.sched-topic').hidden = !value('Topic') && !guest;
+
+        if (form.elements.OffPanelId.value !== panelId) {
+            panelId = form.elements.OffPanelId.value;
+            const template = document.querySelector(`template[data-panel-template="${panelId}"]`);
+            slot.replaceChildren(template ? template.content.cloneNode(true) : Object.assign(document.createElement('div'), { className: 'sched-body sched-panel' }));
+        }
+    };
+
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+});

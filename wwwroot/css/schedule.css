@@ -89,6 +89,15 @@
   font-size: 22px;
 }
 
+/* Uploaded stream icons (Bible, game logo, guest avatar) beside the time. */
+.sched-icon {
+  width: auto;
+  height: 34px;
+  max-width: 64px;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
 .sched-local {
   color: #6b4a2e;
   font-size: 13px;
