@@ -1,7 +1,4 @@
-﻿@{
-    string? Current(string path) => Context.Request.Path.Equals(path, StringComparison.OrdinalIgnoreCase) ? "page" : null;
-}
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -16,16 +13,7 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    <header class="site-header">
-        <a href="/" class="ezra-brand">The Starfold</a>
-        <nav class="site-nav" aria-label="Site">
-            <a href="/" class="ezra-button" aria-current="@Current("/")">Home</a>
-            <a href="/ezra" class="ezra-button">Ezra</a>
-            <a href="/schedule" class="ezra-button" aria-current="@Current("/schedule")">Schedule</a>
-            <a href="/bot" class="ezra-button">Commands</a>
-            <a href="https://twitch.tv/renaiparagonic" class="ezra-button"><i class="fab fa-twitch"></i> Watch live</a>
-        </nav>
-    </header>
+    <partial name="_SiteHeader" />
     @await RenderSectionAsync("PreContent", required: false)
     <main class="content">
         @RenderBody()

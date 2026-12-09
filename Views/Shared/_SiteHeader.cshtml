@@ -1,0 +1,14 @@
+@* The site nav, shared by the homepage, Ezra and /bot. Ezra's button stays pressed on all its pages. *@
+@{
+    string? Current(string path) => (path == "/" ? Context.Request.Path == "/" : Context.Request.Path.StartsWithSegments(path, StringComparison.OrdinalIgnoreCase)) ? "page" : null;
+}
+<header class="site-header">
+    <a href="/" class="ezra-brand">The Starfold</a>
+    <nav class="site-nav" aria-label="Site">
+        <a href="/" class="ezra-button" aria-current="@Current("/")">Home</a>
+        <a href="/ezra" class="ezra-button" aria-current="@Current("/ezra")">Ezra</a>
+        <a href="/schedule" class="ezra-button" aria-current="@Current("/schedule")">Schedule</a>
+        <a href="/bot" class="ezra-button" aria-current="@Current("/bot")">Commands</a>
+        <a href="https://twitch.tv/renaiparagonic" class="ezra-button"><i class="fab fa-twitch"></i> Watch live</a>
+    </nav>
+</header>

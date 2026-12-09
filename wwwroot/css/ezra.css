@@ -41,6 +41,33 @@ body {
     padding: 12px 16px;
 }
 
+/* Site nav (_SiteHeader): on the homepage, /schedule, Ezra and /bot. */
+.site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding: 12px 16px;
+}
+
+.site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.site-nav .ezra-button {
+    font-weight: 400;
+}
+
+/* The current page's button stays pressed in. */
+.site-nav .ezra-button[aria-current] {
+    border-color: var(--ezra-shade) var(--ezra-light) var(--ezra-light) var(--ezra-shade);
+    background: var(--ezra-bg);
+    font-weight: 700;
+}
+
 .ezra-brand {
     color: var(--ezra-gold);
     font: italic 700 28px/1 var(--ezra-read);
@@ -110,10 +137,10 @@ body {
     justify-content: space-between;
     gap: 8px;
     padding: 3px 4px 3px 8px;
-    background: linear-gradient(90deg, var(--ezra-accent), var(--ezra-periwinkle));
+    background: linear-gradient(90deg, #5a3fb0, #a99be8); /* blue-violet (Renai, 2026-12-08) */
     color: #fff;
     font: 700 13px/18px Tahoma, Verdana, sans-serif;
-    text-shadow: 1px 1px 0 #2a2d70;
+    text-shadow: 1px 1px 0 #2f2170;
 }
 
 .ezra-window-title {
@@ -694,6 +721,9 @@ body {
     .ezra-panes[data-mode="preview"] textarea { display: none; }
     .ezra-main, .ezra-main-wide { max-width: calc(100% - 16px); }
     .ezra-brand { font-size: 22px; }
+    .site-header { justify-content: center; padding: 8px; }
+    .site-nav { justify-content: center; }
+    .site-nav .ezra-button { padding: 3px 8px; font-size: 13px; }
     .ezra-window-buttons { display: none; }
     .ezra-window-body { padding: 12px; }
     /* Four icons across at 390px. */

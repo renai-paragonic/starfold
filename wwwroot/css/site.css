@@ -5,33 +5,6 @@ body {
   font-size: 16px;
 }
 
-/* Header and nav: on the starfield, like Ezra's header. */
-.site-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  padding: 12px 16px;
-}
-
-.site-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.site-nav .ezra-button {
-  font-weight: 400;
-}
-
-/* The current page's button stays pressed in. */
-.site-nav .ezra-button[aria-current] {
-  border-color: var(--ezra-shade) var(--ezra-light) var(--ezra-light) var(--ezra-shade);
-  background: var(--ezra-bg);
-  font-weight: 700;
-}
-
 .ezra-window a {
   color: var(--ezra-accent);
 }
@@ -282,22 +255,8 @@ body {
 
 /* Mobile: one scrolling column. Renai, then About, then FAQ. */
 @media (max-width: 767px) {
-  .site-header {
-    justify-content: center;
-    padding: 8px;
-  }
-
   .ezra-brand {
     font-size: 22px;
-  }
-
-  .site-nav {
-    justify-content: center;
-  }
-
-  .site-nav .ezra-button {
-    padding: 3px 8px;
-    font-size: 13px;
   }
 
   .content {
