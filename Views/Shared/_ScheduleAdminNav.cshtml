@@ -1,0 +1,8 @@
+@* Links between the schedule's admin pages. *@
+@{
+    string? Current(string path) => Context.Request.Path.StartsWithSegments(path, StringComparison.OrdinalIgnoreCase) ? "page" : null;
+}
+<nav class="schedule-admin-nav" aria-label="Schedule admin">
+    <a href="/schedule/panels" aria-current="@Current("/schedule/panels")">Off-day panels</a>
+    <a href="/schedule/images" aria-current="@Current("/schedule/images")">Images</a>
+</nav>

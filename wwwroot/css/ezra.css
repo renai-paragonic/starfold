@@ -720,6 +720,26 @@ body {
 }
 .schedule-image-name { font-weight: 700; overflow-wrap: anywhere; }
 
+/* Schedule admin: links between its pages, and the editors (form beside a
+   live preview on desktop, stacked on mobile; see the media blocks). */
+.schedule-admin-nav { display: flex; gap: 16px; margin: 0 0 12px; }
+.schedule-admin-nav a[aria-current] { font-weight: 700; text-decoration: none; }
+.schedule-editor { display: grid; gap: 20px; align-items: start; }
+.schedule-form { display: flex; flex-direction: column; gap: 10px; }
+.schedule-form label { display: flex; flex-direction: column; gap: 2px; font-weight: 700; }
+.schedule-form input[type="text"],
+.schedule-form select { font: 16px var(--ezra-ui); padding: 3px 4px; }
+.schedule-preview .sched-card { max-width: 440px; }
+.schedule-panels {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.schedule-panel-actions { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+
 /* Paraclete's commands page (/bot), in Ezra's look. */
 .bot-commands { width: 100%; border-collapse: collapse; }
 .bot-commands th,
@@ -766,6 +786,7 @@ body {
 /* Desktop: editor and preview side by side. */
 @media (min-width: 768px) {
     .ezra-tabs { display: none; }
+    .schedule-editor { grid-template-columns: minmax(260px, 1fr) minmax(300px, 440px); }
     /* The window is wide, but reading text keeps a comfortable line length. */
     .ezra-prose, .ezra-lexicon dd { max-width: 75ch; }
     .bot-commands td[data-label] { white-space: nowrap; }

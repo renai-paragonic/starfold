@@ -1,0 +1,39 @@
+@using starfold_mobile.Models.Schedule
+@model List<ScheduleOffPanel>
+@{
+    Layout = "_EzraLayout";
+    ViewData["Title"] = "Off-day panels";
+}
+@section Head {
+    <link rel="stylesheet" href="~/css/schedule.css" asp-append-version="true" />
+}
+<h1>Off-day panels</h1>
+<partial name="_ScheduleAdminNav" />
+<p class="ezra-meta">Build a panel once, then pick it for any off day.</p>
+@if (TempData["Message"] is string message)
+{
+    <p class="ezra-notice" role="status">@message</p>
+}
+<p><a href="/schedule/panels/new" class="ezra-button">New panel</a></p>
+@if (Model.Count == 0)
+{
+    <p class="ezra-meta">No panels yet.</p>
+}
+else
+{
+    <ul class="schedule-panels">
+        @foreach (var panel in Model)
+        {
+            <li>
+                <div class="sched-card sched-off"><partial name="_OffPanel" model="panel" /></div>
+                <div class="schedule-panel-actions">
+                    <a href="/schedule/panels/@panel.Id/edit" class="ezra-button">Edit</a>
+                    <form asp-action="Delete" asp-route-id="@panel.Id" method="post"
+                          data-confirm="Delete “@panel.Phrase”? Off days that use it will show without a panel.">
+                        <button type="submit" class="ezra-danger">Delete</button>
+                    </form>
+                </div>
+            </li>
+        }
+    </ul>
+}

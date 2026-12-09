@@ -1,0 +1,71 @@
+@using starfold_mobile.Controllers
+@using starfold_mobile.Models.Schedule
+@model ScheduleOffPanelsController.EditModel
+@{
+    Layout = "_EzraLayout";
+    var panel = Model.Panel;
+    ViewData["Title"] = Model.IsNew ? "New panel" : "Edit panel";
+    string[] slotLabels = ["Sprite 1", "Sprite 2", "Sprite 3"];
+}
+@section Head {
+    <link rel="stylesheet" href="~/css/schedule.css" asp-append-version="true" />
+    <script src="~/js/schedule-admin.js" asp-append-version="true" defer></script>
+}
+<h1>@ViewData["Title"]</h1>
+<partial name="_ScheduleAdminNav" />
+@if (ViewData["Error"] is string error)
+{
+    <p class="ezra-error" role="alert">@error</p>
+}
+<div class="schedule-editor">
+    <form method="post" class="schedule-form" data-panel-form
+          asp-action="@(Model.IsNew ? "New" : "Edit")" asp-route-id="@(Model.IsNew ? null : panel.Id)">
+        <label>Phrase
+            <input type="text" name="Phrase" value="@panel.Phrase" maxlength="@ScheduleOffPanel.MaxPhraseLength" required />
+        </label>
+        <label>Lettering
+            <select name="Lettering">
+                @foreach (var (key, label) in ScheduleOffPanel.Letterings)
+                {
+                    <option value="@key" selected="@(key == panel.Lettering)">@label</option>
+                }
+            </select>
+        </label>
+        <label>Layout
+            <select name="Layout">
+                @foreach (var (key, label) in ScheduleOffPanel.Layouts)
+                {
+                    <option value="@key" selected="@(key == panel.Layout)">@label</option>
+                }
+            </select>
+        </label>
+        @for (var i = 0; i < 3; i++)
+        {
+            var current = panel.SpriteIds[i];
+            <label>@slotLabels[i]
+                <select name="Sprite@(i + 1)Id" data-slot="@(i + 1)">
+                    <option value="">(none)</option>
+                    @foreach (var image in Model.Images)
+                    {
+                        <option value="@image.Id" selected="@(image.Id == current)">@image.Name</option>
+                    }
+                </select>
+            </label>
+        }
+        @if (Model.Images.Count == 0)
+        {
+            <p class="ezra-meta">No images yet. <a href="/schedule/images">Upload some sprites</a> first.</p>
+        }
+        <p>
+            <button type="submit" class="ezra-button">@(Model.IsNew ? "Add panel" : "Save panel")</button>
+            <a href="/schedule/panels">Cancel</a>
+        </p>
+    </form>
+    <div class="schedule-preview">
+        <p class="ezra-meta">Preview</p>
+        <div class="sched-card sched-off">
+            <span class="sched-tab sched-tab-off">Monday 12/7</span>
+            <partial name="_OffPanel" model="panel" />
+        </div>
+    </div>
+</div>

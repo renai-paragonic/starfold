@@ -1,0 +1,13 @@
+@using starfold_mobile.Models.Schedule
+@model ScheduleOffPanel
+@* An off-day panel's body: the phrase and up to three sprites. The layout is
+   pure CSS (panel-<layout> orders the parts), and empty sprite slots stay as
+   hidden images, so the editor's live preview only swaps classes and srcs. *@
+<div class="sched-body sched-panel panel-@Model.Layout" data-panel-preview>
+    <p class="sched-phrase lettering-@Model.Lettering">@Model.Phrase</p>
+    @for (var i = 0; i < 3; i++)
+    {
+        var id = Model.SpriteIds[i];
+        <img class="sched-sprite" data-slot="@(i + 1)" alt="" src="@(id is null ? null : $"/schedule/img/{id}")" hidden="@(id is null)" />
+    }
+</div>

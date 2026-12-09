@@ -1,0 +1,224 @@
+/* Schedule cards, from Renai's Canva schedules: stream days have a purple
+   pill tab on a peach body, off days a gold tab on a lavender body with a
+   whimsical panel. Used by /schedule, the homepage teaser and the schedule
+   editor's previews, so it relies only on ezra.css (palette). The page
+   layouts live in site.css. Fonts are OFL, self-hosted with their licences
+   in /fonts. */
+@font-face {
+  font-family: "Patrick Hand";
+  src: url("/fonts/PatrickHand-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lilita One";
+  src: url("/fonts/LilitaOne-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+/* The card's tab: a rounded pill. */
+.sched-tab {
+  position: relative;
+  display: inline-block;
+  margin: 0;
+  padding: 1px 18px;
+  border: 2px solid #1b1530;
+  border-radius: 999px;
+  font: 400 22px/1.4 "Patrick Hand", "Comic Sans MS", cursive;
+}
+
+.sched-tab-stream {
+  background-color: #9d95db;
+  color: #fff3d6;
+  text-shadow: 1px 1px 0 #4a3f8f;
+}
+
+.sched-tab-off {
+  background-color: #eccb94;
+  color: #5a3fb0;
+}
+
+.sched-legend .sched-tab {
+  font-size: 18px;
+}
+
+.sched-card {
+  position: relative;
+  isolation: isolate;
+  text-align: center;
+}
+
+/* A card's tab sits on the body's top dashed line, which is 8px inside the
+   body's edge (outline 2px, offset -9px). The tab is 1.4em + 6px tall, so
+   overlapping by half of that plus 8px centres it; Renai raised it 0.2em. */
+.sched-card .sched-tab {
+  z-index: 1;
+  display: block;
+  width: fit-content;
+  margin: 0 auto calc(-0.5em - 11px);
+}
+
+.sched-body {
+  min-height: 150px;
+  padding: 36px 16px 16px;
+  border: 3px solid #1b1530;
+  border-radius: 28px;
+  outline: 2px dashed #1b1530;
+  outline-offset: -9px;
+  color: #1b1530;
+}
+
+.sched-stream .sched-body {
+  background: #f8dfbc;
+}
+
+.sched-off .sched-body {
+  background: #dcd8f8;
+}
+
+.sched-body p {
+  margin: 0;
+}
+
+.sched-time {
+  font: 400 26px/1.3 Georgia, serif;
+  letter-spacing: 0.06em;
+}
+
+.sched-time i {
+  color: #5a2e14;
+  font-size: 22px;
+}
+
+.sched-local {
+  color: #6b4a2e;
+  font-size: 13px;
+}
+
+.sched-series {
+  margin-top: 4px !important;
+  font: 400 19px/1.3 Georgia, serif;
+  text-decoration: underline;
+}
+
+.sched-topic {
+  font: italic 400 18px/1.3 Georgia, serif;
+}
+
+.sched-topic a {
+  color: #1b1530;
+  font-style: normal;
+  font-weight: 700;
+}
+
+/* Off-day panels: sprites around a phrase in one of the lettering presets. */
+.sched-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Words never break mid-word: when a card is narrow, the sprites shrink
+   instead (min-width: 0 lets them), keeping their shape. */
+.sched-sprite {
+  width: auto;
+  height: auto;
+  min-width: 0;
+  max-width: 28%;
+  max-height: 110px;
+  object-fit: contain;
+}
+
+/* Layouts order the parts (markup: phrase, sprite 1, 2, 3). */
+.panel-art-sides .sched-phrase { order: 2; }
+.panel-art-sides [data-slot="1"] { order: 1; }
+.panel-art-sides [data-slot="2"],
+.panel-art-sides [data-slot="3"] { order: 3; }
+
+.panel-art-left .sched-phrase { order: 2; }
+.panel-art-left .sched-sprite { order: 1; }
+
+.panel-text-over {
+  flex-wrap: wrap;
+}
+
+.panel-text-over .sched-phrase {
+  flex-basis: 100%;
+}
+
+.panel-text-over .sched-sprite {
+  max-height: 80px;
+}
+
+/* Stand-ins used only by the step 0 mock (until step 4 replaces it). */
+.sched-renai {
+  width: auto;
+  height: 110px;
+}
+
+.sched-flip {
+  transform: scaleX(-1);
+}
+
+.lettering-condensed {
+  font: 700 30px/1.05 Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+}
+
+.lettering-chunky {
+  font: 400 28px/1.1 "Lilita One", Impact, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lettering-wide {
+  font: 400 24px/1.3 Verdana, sans-serif;
+  letter-spacing: 0.1em;
+}
+
+.lettering-slab {
+  font: italic 700 22px/1.2 Georgia, serif;
+}
+
+.lettering-hand {
+  font: 400 30px/1.1 "Patrick Hand", "Comic Sans MS", cursive;
+}
+
+/* The next stream (or the live one) glows gold, and a sheep bobs on it. */
+.sched-card.is-next .sched-body,
+.sched-card.is-live .sched-body {
+  box-shadow: 0 0 0 3px var(--ezra-gold), 0 0 22px 6px rgba(243, 220, 174, 0.75);
+}
+
+.sched-bob {
+  position: absolute;
+  top: -22px;
+  right: 10px;
+  z-index: 2;
+  width: 56px;
+  animation: sched-bob 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes sched-bob {
+  from { transform: translateY(0) rotate(-4deg); }
+  to { transform: translateY(-10px) rotate(4deg); }
+}
+
+.sched-badge {
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid #1b1530;
+  border-radius: 3px;
+  background: var(--ezra-error);
+  color: #fff;
+  font: 700 12px/1.6 var(--ezra-ui);
+  letter-spacing: 0.08em;
+  text-shadow: none;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sched-bob {
+    animation: none;
+  }
+}
