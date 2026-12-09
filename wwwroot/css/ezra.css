@@ -740,6 +740,12 @@ body {
     list-style: none;
 }
 .schedule-panel-actions { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+/* An image slot's rotation slider and flip checkboxes, under its picker. */
+.schedule-transform { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: -4px 0 4px 12px; padding-left: 10px; border-left: 3px solid var(--ezra-periwinkle); }
+.schedule-form .schedule-transform label { flex-direction: row; align-items: center; gap: 6px; font-weight: 400; }
+.schedule-form .schedule-rotate { flex-basis: 100%; }
+.schedule-rotate output { min-width: 4.5ch; font-variant-numeric: tabular-nums; }
+.schedule-rotate input[type="range"] { flex: 1; min-width: 0; }
 .schedule-week-nav { display: flex; flex-wrap: wrap; gap: 16px; }
 .schedule-day { border: 2px solid var(--ezra-periwinkle); margin: 0 0 10px; padding: 0 12px; background: #fffdf7; }
 .schedule-day[open] { padding-bottom: 12px; }

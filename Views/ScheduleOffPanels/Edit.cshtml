@@ -17,6 +17,7 @@
 {
     <p class="ezra-error" role="alert">@error</p>
 }
+<partial name="_RotateTicks" />
 <div class="schedule-editor">
     <form method="post" class="schedule-form" data-panel-form
           asp-action="@(Model.IsNew ? "New" : "Edit")" asp-route-id="@(Model.IsNew ? null : panel.Id)">
@@ -42,6 +43,7 @@
         @for (var i = 0; i < 3; i++)
         {
             var current = panel.SpriteIds[i];
+            var transform = new ImageTransformFields($"Sprite{i + 1}", $"img[data-slot=\"{i + 1}\"]", panel.SpriteTransforms[i]);
             <label>@slotLabels[i]
                 <select name="Sprite@(i + 1)Id" data-slot="@(i + 1)">
                     <option value="">(none)</option>
@@ -51,6 +53,7 @@
                     }
                 </select>
             </label>
+            <partial name="_ImageTransformFields" model="transform" />
         }
         @if (Model.Images.Count == 0)
         {

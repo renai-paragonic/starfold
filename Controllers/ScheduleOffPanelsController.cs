@@ -78,6 +78,9 @@ public class ScheduleOffPanelsController(EzraDbContext db) : Controller
         panel.Sprite1Id = form.Sprite1Id;
         panel.Sprite2Id = form.Sprite2Id;
         panel.Sprite3Id = form.Sprite3Id;
+        (panel.Sprite1Rotate, panel.Sprite1FlipX, panel.Sprite1FlipY) = (ImageTransform.Clamp(form.Sprite1Rotate), form.Sprite1FlipX, form.Sprite1FlipY);
+        (panel.Sprite2Rotate, panel.Sprite2FlipX, panel.Sprite2FlipY) = (ImageTransform.Clamp(form.Sprite2Rotate), form.Sprite2FlipX, form.Sprite2FlipY);
+        (panel.Sprite3Rotate, panel.Sprite3FlipX, panel.Sprite3FlipY) = (ImageTransform.Clamp(form.Sprite3Rotate), form.Sprite3FlipX, form.Sprite3FlipY);
         return null;
     }
 

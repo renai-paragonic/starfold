@@ -20,7 +20,9 @@ public class ScheduleEditController(EzraDbContext db) : Controller
 
     // The posted form for one day. Length is in hours on the form.
     public record DayForm(CardKind Kind, TimeOnly? StartTime, decimal? LengthHours, string? Series, string? Topic,
-        string? GuestName, string? GuestUrl, int? Icon1Id, int? Icon2Id, int? OffPanelId);
+        string? GuestName, string? GuestUrl, int? Icon1Id, int? Icon2Id, int? OffPanelId,
+        int Icon1Rotate = 0, bool Icon1FlipX = false, bool Icon1FlipY = false,
+        int Icon2Rotate = 0, bool Icon2FlipX = false, bool Icon2FlipY = false);
 
     [HttpGet("")]
     public async Task<IActionResult> Index(string? week, string? day)
@@ -102,10 +104,16 @@ public class ScheduleEditController(EzraDbContext db) : Controller
         card.LengthMinutes = f.LengthHours is { } h ? (int)Math.Round(h * 60) : 180;
         (card.Series, card.Topic, card.GuestName, card.GuestUrl) = (series, topic, guest, url);
         (card.Icon1Id, card.Icon2Id, card.OffPanelId) = (f.Icon1Id, f.Icon2Id, f.OffPanelId);
+        (card.Icon1Rotate, card.Icon1FlipX, card.Icon1FlipY) = (ImageTransform.Clamp(f.Icon1Rotate), f.Icon1FlipX, f.Icon1FlipY);
+        (card.Icon2Rotate, card.Icon2FlipX, card.Icon2FlipY) = (ImageTransform.Clamp(f.Icon2Rotate), f.Icon2FlipX, f.Icon2FlipY);
         // The form posts both kinds' fields; keep only the chosen kind's.
         if (f.Kind == CardKind.Off)
+        {
             (card.StartTime, card.LengthMinutes, card.Series, card.Topic, card.GuestName, card.GuestUrl, card.Icon1Id, card.Icon2Id)
                 = (null, 180, null, null, null, null, null, null);
+            (card.Icon1Rotate, card.Icon1FlipX, card.Icon1FlipY, card.Icon2Rotate, card.Icon2FlipX, card.Icon2FlipY)
+                = (0, false, false, 0, false, false);
+        }
         else card.OffPanelId = null;
 
         if (!Enum.IsDefined(f.Kind)) return "Pick stream or off.";
@@ -132,6 +140,8 @@ public class ScheduleEditController(EzraDbContext db) : Controller
         to.LengthMinutes = from.LengthMinutes;
         (to.Series, to.Topic, to.GuestName, to.GuestUrl) = (from.Series, from.Topic, from.GuestName, from.GuestUrl);
         (to.Icon1Id, to.Icon2Id, to.OffPanelId) = (from.Icon1Id, from.Icon2Id, from.OffPanelId);
+        (to.Icon1Rotate, to.Icon1FlipX, to.Icon1FlipY) = (from.Icon1Rotate, from.Icon1FlipX, from.Icon1FlipY);
+        (to.Icon2Rotate, to.Icon2FlipX, to.Icon2FlipY) = (from.Icon2Rotate, from.Icon2FlipX, from.Icon2FlipY);
     }
 
     // The week's six days. A day with a failed save shows the posted values

@@ -222,13 +222,37 @@ namespace starfold_mobile.Data.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("guest_url");
 
+                    b.Property<bool>("Icon1FlipX")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("icon1_flip_x");
+
+                    b.Property<bool>("Icon1FlipY")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("icon1_flip_y");
+
                     b.Property<int?>("Icon1Id")
                         .HasColumnType("INTEGER")
                         .HasColumnName("icon1_id");
 
+                    b.Property<int>("Icon1Rotate")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("icon1_rotate");
+
+                    b.Property<bool>("Icon2FlipX")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("icon2_flip_x");
+
+                    b.Property<bool>("Icon2FlipY")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("icon2_flip_y");
+
                     b.Property<int?>("Icon2Id")
                         .HasColumnType("INTEGER")
                         .HasColumnName("icon2_id");
+
+                    b.Property<int>("Icon2Rotate")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("icon2_rotate");
 
                     b.Property<string>("Kind")
                         .IsRequired()
@@ -280,13 +304,37 @@ namespace starfold_mobile.Data.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("guest_url");
 
+                    b.Property<bool>("Icon1FlipX")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("icon1_flip_x");
+
+                    b.Property<bool>("Icon1FlipY")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("icon1_flip_y");
+
                     b.Property<int?>("Icon1Id")
                         .HasColumnType("INTEGER")
                         .HasColumnName("icon1_id");
 
+                    b.Property<int>("Icon1Rotate")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("icon1_rotate");
+
+                    b.Property<bool>("Icon2FlipX")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("icon2_flip_x");
+
+                    b.Property<bool>("Icon2FlipY")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("icon2_flip_y");
+
                     b.Property<int?>("Icon2Id")
                         .HasColumnType("INTEGER")
                         .HasColumnName("icon2_id");
+
+                    b.Property<int>("Icon2Rotate")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("icon2_rotate");
 
                     b.Property<string>("Kind")
                         .IsRequired()
@@ -377,17 +425,53 @@ namespace starfold_mobile.Data.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("phrase");
 
+                    b.Property<bool>("Sprite1FlipX")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("sprite1_flip_x");
+
+                    b.Property<bool>("Sprite1FlipY")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("sprite1_flip_y");
+
                     b.Property<int?>("Sprite1Id")
                         .HasColumnType("INTEGER")
                         .HasColumnName("sprite1_id");
+
+                    b.Property<int>("Sprite1Rotate")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("sprite1_rotate");
+
+                    b.Property<bool>("Sprite2FlipX")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("sprite2_flip_x");
+
+                    b.Property<bool>("Sprite2FlipY")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("sprite2_flip_y");
 
                     b.Property<int?>("Sprite2Id")
                         .HasColumnType("INTEGER")
                         .HasColumnName("sprite2_id");
 
+                    b.Property<int>("Sprite2Rotate")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("sprite2_rotate");
+
+                    b.Property<bool>("Sprite3FlipX")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("sprite3_flip_x");
+
+                    b.Property<bool>("Sprite3FlipY")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("sprite3_flip_y");
+
                     b.Property<int?>("Sprite3Id")
                         .HasColumnType("INTEGER")
                         .HasColumnName("sprite3_id");
+
+                    b.Property<int>("Sprite3Rotate")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("sprite3_rotate");
 
                     b.HasKey("Id");
 

@@ -8,6 +8,6 @@
     @for (var i = 0; i < 3; i++)
     {
         var id = Model.SpriteIds[i];
-        <img class="sched-sprite" data-slot="@(i + 1)" alt="" src="@(id is null ? null : $"/schedule/img/{id}")" hidden="@(id is null)" />
+        <img class="sched-sprite" data-slot="@(i + 1)" alt="" src="@(id is null ? null : $"/schedule/img/{id}")" hidden="@(id is null)" style="@Model.SpriteTransforms[i].Style()" />
     }
 </div>

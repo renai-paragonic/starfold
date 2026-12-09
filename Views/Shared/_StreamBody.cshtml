@@ -10,9 +10,9 @@
 }
 <div class="sched-body" data-stream-preview>
     <p class="sched-time">
-        <img class="sched-icon" data-icon="1" alt="" src="@Src(card?.Icon1Id)" hidden="@(card?.Icon1Id is null)" />
+        <img class="sched-icon" data-icon="1" alt="" src="@Src(card?.Icon1Id)" hidden="@(card?.Icon1Id is null)" style="@card?.Icon1Transform.Style()" />
         <time datetime="@Model.StartUtc?.ToString("o")" data-time>@(card?.StartTime?.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture) is string t ? $"{t} CT" : "Time TBD")</time>
-        <img class="sched-icon" data-icon="2" alt="" src="@Src(card?.Icon2Id)" hidden="@(card?.Icon2Id is null)" />
+        <img class="sched-icon" data-icon="2" alt="" src="@Src(card?.Icon2Id)" hidden="@(card?.Icon2Id is null)" style="@card?.Icon2Transform.Style()" />
     </p>
     <p class="sched-local" data-local hidden></p>
     <p class="sched-series" data-series hidden="@string.IsNullOrWhiteSpace(card?.Series)">@card?.Series</p>

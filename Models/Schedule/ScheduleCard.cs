@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace starfold_mobile.Models.Schedule;
 
 public enum CardKind { Stream, Off }
@@ -17,6 +19,16 @@ public abstract class ScheduleCard
     public string? GuestUrl { get; set; }
     public int? Icon1Id { get; set; }
     public int? Icon2Id { get; set; }
+    // Each icon's rotation and flips (see ImageTransform).
+    public int Icon1Rotate { get; set; }
+    public bool Icon1FlipX { get; set; }
+    public bool Icon1FlipY { get; set; }
+    public int Icon2Rotate { get; set; }
+    public bool Icon2FlipX { get; set; }
+    public bool Icon2FlipY { get; set; }
+
+    [NotMapped] public ImageTransform Icon1Transform => new(Icon1Rotate, Icon1FlipX, Icon1FlipY);
+    [NotMapped] public ImageTransform Icon2Transform => new(Icon2Rotate, Icon2FlipX, Icon2FlipY);
 
     // Off cards.
     public int? OffPanelId { get; set; }

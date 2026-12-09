@@ -1,0 +1,12 @@
+@using starfold_mobile.Models.Schedule
+@model ImageTransformFields
+@* Rotation slider and flip checkboxes for one image slot. schedule-admin.js
+   shows the angle and applies the changes to the preview image. *@
+<div class="schedule-transform" data-transform-for="@Model.Target">
+    <label class="schedule-rotate">Rotate <output>@(Model.Value.Rotate)°</output>
+        <input type="range" name="@(Model.Prefix)Rotate" min="-@ImageTransform.MaxDegrees" max="@ImageTransform.MaxDegrees" step="1"
+               value="@Model.Value.Rotate" list="schedule-rotate-ticks" />
+    </label>
+    <label><input type="checkbox" name="@(Model.Prefix)FlipX" value="true" checked="@Model.Value.FlipX" /> Flip horizontal</label>
+    <label><input type="checkbox" name="@(Model.Prefix)FlipY" value="true" checked="@Model.Value.FlipY" /> Flip vertical</label>
+</div>

@@ -69,3 +69,24 @@ document.querySelectorAll('[data-day-form]').forEach((form) => {
     form.addEventListener('input', update);
     form.addEventListener('change', update);
 });
+
+// Rotation and flips for an image slot (_ImageTransformFields.cshtml): shows
+// the angle and turns the preview image to match. Same order as
+// ImageTransform.Css(): the flip applies first, then the rotation.
+document.querySelectorAll('[data-transform-for]').forEach((group) => {
+    const preview = group.closest('.schedule-editor').querySelector('.schedule-preview');
+    const img = preview.querySelector(group.dataset.transformFor);
+    const [rotate, flipX, flipY] = group.querySelectorAll('input');
+    const output = group.querySelector('output');
+
+    const update = () => {
+        output.textContent = `${rotate.value}°`;
+        const parts = [];
+        if (+rotate.value) parts.push(`rotate(${rotate.value}deg)`);
+        if (flipX.checked || flipY.checked) parts.push(`scale(${flipX.checked ? -1 : 1}, ${flipY.checked ? -1 : 1})`);
+        img.style.transform = parts.join(' ');
+    };
+
+    group.addEventListener('input', update);
+    group.addEventListener('change', update);
+});

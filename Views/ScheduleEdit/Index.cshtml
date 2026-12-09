@@ -30,6 +30,7 @@
     <p class="ezra-notice" role="status">@message</p>
 }
 
+<partial name="_RotateTicks" />
 @* The panel library, for the off-day preview to copy from. *@
 @foreach (var panel in Model.Panels)
 {
@@ -77,7 +78,7 @@
                     <label>Topic <input type="text" name="Topic" value="@card?.Topic" maxlength="120" /></label>
                     <label>Guest <input type="text" name="GuestName" value="@card?.GuestName" maxlength="60" /></label>
                     <label>Guest link <input type="url" name="GuestUrl" value="@card?.GuestUrl" maxlength="300" placeholder="https://twitch.tv/name" /></label>
-                    @foreach (var (field, current, text) in new[] { ("Icon1Id", card?.Icon1Id, "Left icon"), ("Icon2Id", card?.Icon2Id, "Right icon") })
+                    @foreach (var (field, current, text, transform) in new[] { ("Icon1Id", card?.Icon1Id, "Left icon", card?.Icon1Transform), ("Icon2Id", card?.Icon2Id, "Right icon", card?.Icon2Transform) })
                     {
                         <label>@text
                             <select name="@field" data-icon="@field[4]">
@@ -88,6 +89,8 @@
                                 }
                             </select>
                         </label>
+                        var fields = new ImageTransformFields(field[..5], $"img[data-icon=\"{field[4]}\"]", transform ?? new(0, false, false));
+                        <partial name="_ImageTransformFields" model="fields" />
                     }
                 </div>
                 <div data-kind="Off" hidden="@isStream">
