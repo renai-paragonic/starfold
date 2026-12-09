@@ -167,6 +167,29 @@
   max-height: 80px;
 }
 
+/* A panel with one sprite (the others are hidden): it may take more of the
+   width, and under "words over art" it fills the height left below the
+   phrase (at least 80px). It never makes the card taller than its row. */
+.sched-panel:not(:has(.sched-sprite:not([hidden]) ~ .sched-sprite:not([hidden]))) .sched-sprite {
+  max-width: 60%;
+}
+
+.panel-text-over:not(:has(.sched-sprite:not([hidden]) ~ .sched-sprite:not([hidden]))) {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+
+.panel-text-over:not(:has(.sched-sprite:not([hidden]) ~ .sched-sprite:not([hidden]))) .sched-phrase {
+  flex-basis: auto;
+}
+
+.panel-text-over:not(:has(.sched-sprite:not([hidden]) ~ .sched-sprite:not([hidden]))) .sched-sprite:not([hidden]) {
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 80px;
+  max-height: none;
+}
+
 .lettering-condensed {
   font: 700 30px/1.05 Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
 }

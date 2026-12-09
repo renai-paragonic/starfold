@@ -2,12 +2,16 @@
 @model ScheduleOffPanel
 @* An off-day panel's body: the phrase and up to three sprites. The layout is
    pure CSS (panel-<layout> orders the parts), and empty sprite slots stay as
-   hidden images, so the editor's live preview only swaps classes and srcs. *@
+   hidden images, so the editor's live preview only swaps classes and srcs.
+   data-turn ("rotate flipX flipY") is for schedule-sprites.js, which redraws
+   a rotated sprite turned so the size caps fit its turned shape. *@
 <div class="sched-body sched-panel panel-@Model.Layout" data-panel-preview>
     <p class="sched-phrase lettering-@Model.Lettering">@Model.Phrase</p>
     @for (var i = 0; i < 3; i++)
     {
         var id = Model.SpriteIds[i];
-        <img class="sched-sprite" data-slot="@(i + 1)" alt="" src="@(id is null ? null : $"/schedule/img/{id}")" hidden="@(id is null)" style="@Model.SpriteTransforms[i].Style()" />
+        var t = Model.SpriteTransforms[i];
+        <img class="sched-sprite" data-slot="@(i + 1)" alt="" src="@(id is null ? null : $"/schedule/img/{id}")" hidden="@(id is null)" style="@t.Style()"
+             data-turn="@($"{t.Rotate} {(t.FlipX ? 1 : 0)} {(t.FlipY ? 1 : 0)}")" />
     }
 </div>

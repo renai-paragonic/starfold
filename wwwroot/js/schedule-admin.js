@@ -1,4 +1,5 @@
-// Schedule editor: live previews. Vanilla JS, no frameworks.
+// Schedule editor: live previews. Vanilla JS, no frameworks. Turned sprites
+// use turnSprite from schedule-sprites.js, which loads first.
 
 // Off-day panel form: the preview (rendered by _OffPanel.cshtml) follows the
 // phrase, lettering, layout and sprite fields as they change.
@@ -12,9 +13,17 @@ document.querySelectorAll('[data-panel-form]').forEach((form) => {
         preview.className = `sched-body sched-panel panel-${form.elements.Layout.value}`;
         form.querySelectorAll('select[data-slot]').forEach((select) => {
             const img = preview.querySelector(`img[data-slot="${select.dataset.slot}"]`);
-            img.hidden = !select.value;
-            if (select.value) img.src = `/schedule/img/${select.value}`;
-            else img.removeAttribute('src');
+            const src = select.value ? `/schedule/img/${select.value}` : null;
+            img.hidden = !src;
+            if (img.dataset.src === src) return;
+            if (src) {
+                img.dataset.src = src;
+                img.src = src;
+                turnSprite(img);
+            } else {
+                delete img.dataset.src;
+                img.removeAttribute('src');
+            }
         });
     };
 
@@ -63,6 +72,7 @@ document.querySelectorAll('[data-day-form]').forEach((form) => {
             panelId = form.elements.OffPanelId.value;
             const template = document.querySelector(`template[data-panel-template="${panelId}"]`);
             slot.replaceChildren(template ? template.content.cloneNode(true) : Object.assign(document.createElement('div'), { className: 'sched-body sched-panel' }));
+            turnSprites(slot);
         }
     };
 
@@ -72,7 +82,8 @@ document.querySelectorAll('[data-day-form]').forEach((form) => {
 
 // Rotation and flips for an image slot (_ImageTransformFields.cshtml): shows
 // the angle and turns the preview image to match. Same order as
-// ImageTransform.Css(): the flip applies first, then the rotation.
+// ImageTransform.Css(): the flip applies first, then the rotation. A turned
+// sprite is redrawn by turnSprite instead of turned with CSS.
 document.querySelectorAll('[data-transform-for]').forEach((group) => {
     const preview = group.closest('.schedule-editor').querySelector('.schedule-preview');
     const img = preview.querySelector(group.dataset.transformFor);
@@ -84,6 +95,12 @@ document.querySelectorAll('[data-transform-for]').forEach((group) => {
         const parts = [];
         if (+rotate.value) parts.push(`rotate(${rotate.value}deg)`);
         if (flipX.checked || flipY.checked) parts.push(`scale(${flipX.checked ? -1 : 1}, ${flipY.checked ? -1 : 1})`);
+        if (img.classList.contains('sched-sprite')) {
+            img.dataset.turn = `${rotate.value} ${flipX.checked ? 1 : 0} ${flipY.checked ? 1 : 0}`;
+            img.style.transform = +rotate.value ? '' : parts.join(' ');
+            turnSprite(img);
+            return;
+        }
         img.style.transform = parts.join(' ');
     };
 
