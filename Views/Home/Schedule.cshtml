@@ -1,6 +1,8 @@
 @{
     ViewData["Title"] = "Schedule · The Starfold";
 }
+@* STEP 0 MOCK: hardcoded sample week to settle the look. Step 4 replaces the
+   cards with the real schedule. Sprites are stand-ins (profile image, Talmy). *@
 
 <section class="schedule ezra-window">
     <div class="ezra-window-bar" aria-hidden="true">
@@ -8,10 +10,70 @@
         <span class="ezra-window-buttons"><span>_</span><span>□</span><span>×</span></span>
     </div>
     <div class="ezra-window-body">
-        <h1>Schedule</h1>
-        <div class="under-construction" role="presentation"></div>
-        <p><i class="fas fa-person-digging"></i> Under construction! The stream schedule is coming soon.</p>
-        <p>Until then, follow on <a href="https://twitch.tv/renaiparagonic">Twitch</a> to catch the next stream.</p>
-        <div class="under-construction" role="presentation"></div>
+        <h1 class="sched-heading">Week of 12/6/2026 <span>Schedule</span></h1>
+        <p class="sched-legend">
+            <span class="sched-tab sched-tab-stream">Stream Days</span>
+            <span class="sched-tab sched-tab-off">Off Days</span>
+        </p>
     </div>
 </section>
+
+<div class="sched-week">
+    <article class="sched-card sched-off">
+        <h2 class="sched-tab sched-tab-off">Monday 12/7</h2>
+        <div class="sched-body sched-panel">
+            <img src="/images/Talmy.png" alt="" class="sched-sprite">
+            <p class="lettering-condensed">Sheep management</p>
+            <img src="/images/Talmy.png" alt="" class="sched-sprite sched-flip">
+        </div>
+    </article>
+
+    <article class="sched-card sched-stream is-live">
+        <h2 class="sched-tab sched-tab-stream">Tuesday 12/8 <span class="sched-badge">Live now</span></h2>
+        <img src="/images/Talmy.png" alt="" class="sched-bob">
+        <div class="sched-body">
+            <p class="sched-time"><i class="fas fa-book-bible" aria-hidden="true"></i> <time datetime="2026-12-09T00:00Z">18:00 CT</time> <i class="fas fa-comments" aria-hidden="true"></i></p>
+            <p class="sched-local">7:00 PM your time</p>
+            <p class="sched-series">Gabbing &amp; Good Book</p>
+            <p class="sched-topic">Jonah Study</p>
+        </div>
+    </article>
+
+    <article class="sched-card sched-off">
+        <h2 class="sched-tab sched-tab-off">Wednesday 12/9</h2>
+        <div class="sched-body sched-panel">
+            <img src="/images/profile-default.png" alt="" class="sched-sprite sched-renai">
+            <p class="lettering-chunky">Cruising the stars</p>
+            <img src="/images/Talmy.png" alt="" class="sched-sprite">
+        </div>
+    </article>
+
+    <article class="sched-card sched-stream is-next">
+        <h2 class="sched-tab sched-tab-stream">Thursday 12/10</h2>
+        <img src="/images/Talmy.png" alt="" class="sched-bob">
+        <div class="sched-body">
+            <p class="sched-time"><i class="fas fa-book-bible" aria-hidden="true"></i> <time datetime="2026-12-11T00:00Z">18:00 CT</time> <i class="fas fa-user-astronaut" aria-hidden="true"></i></p>
+            <p class="sched-local">7:00 PM your time</p>
+            <p class="sched-series">Thinkology Podcast</p>
+            <p class="sched-topic"><em>Ecclesiology</em> with <a href="https://twitch.tv/fedorablewill">FedorableWill</a></p>
+        </div>
+    </article>
+
+    <article class="sched-card sched-off">
+        <h2 class="sched-tab sched-tab-off">Friday 12/11</h2>
+        <div class="sched-body sched-panel">
+            <img src="/images/profile-default.png" alt="" class="sched-sprite sched-renai">
+            <p class="lettering-slab">Crusading against the very <u>concept</u> of luck</p>
+        </div>
+    </article>
+
+    <article class="sched-card sched-stream">
+        <h2 class="sched-tab sched-tab-stream">Saturday 12/12</h2>
+        <div class="sched-body">
+            <p class="sched-time"><i class="fas fa-book-bible" aria-hidden="true"></i> <time datetime="2026-12-12T14:00Z">08:00 CT</time> <i class="fas fa-magnifying-glass" aria-hidden="true"></i></p>
+            <p class="sched-local">9:00 AM your time</p>
+            <p class="sched-series">Retreading Reliables</p>
+            <p class="sched-topic">Jesus and Nicodemus</p>
+        </div>
+    </article>
+</div>

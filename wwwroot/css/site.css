@@ -163,26 +163,266 @@ body {
   margin-bottom: 0.5em;
 }
 
-/* Schedule stub: construction tape above and below the notice. */
-.schedule {
-  max-width: 720px;
+/* Schedule (from Renai's Canva schedules): a window holds the heading and
+   legend; the day cards sit on the starfield. Stream days have a purple tab
+   on a peach body, off days a gold tab on a lavender body. Fonts are OFL,
+   self-hosted with their licences in /fonts. */
+@font-face {
+  font-family: "Patrick Hand";
+  src: url("/fonts/PatrickHand-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lilita One";
+  src: url("/fonts/LilitaOne-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+.schedule,
+.sched-week {
+  max-width: 900px;
   margin: 0 auto;
 }
 
-.schedule h1 {
-  margin: 0 0 12px;
+.sched-heading {
+  margin: 0;
+  color: #5a3fb0;
+  font: 700 30px/1.1 var(--ezra-ui);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.sched-heading span {
+  display: block;
+  margin-top: 6px;
+  color: #a87a22;
+  font-size: 18px;
+  letter-spacing: 0.8em;
+  text-indent: 0.8em; /* balances the trailing letter-space */
+}
+
+.sched-legend {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin: 16px 0 6px;
+}
+
+.sched-week {
+  display: grid;
+  gap: 28px 24px;
+  margin-top: 28px;
+}
+
+/* The card's tab: a rounded pill. */
+.sched-tab {
+  position: relative;
+  display: inline-block;
+  margin: 0;
+  padding: 1px 18px;
+  border: 2px solid #1b1530;
+  border-radius: 999px;
+  font: 400 22px/1.4 "Patrick Hand", "Comic Sans MS", cursive;
+}
+
+.sched-tab-stream {
+  background-color: #9d95db;
+  color: #fff3d6;
+  text-shadow: 1px 1px 0 #4a3f8f;
+}
+
+.sched-tab-off {
+  background-color: #eccb94;
+  color: #5a3fb0;
+}
+
+.sched-legend .sched-tab {
+  font-size: 18px;
+}
+
+.sched-card {
+  position: relative;
+  isolation: isolate;
+  text-align: center;
+}
+
+/* A card's tab sits on the body's top dashed line, which is 8px inside the
+   body's edge (outline 2px, offset -9px). The tab is 1.4em + 6px tall, so
+   overlapping by half of that plus 8px centres it; Renai raised it 0.2em. */
+.sched-card .sched-tab {
+  z-index: 1;
+  display: block;
+  width: fit-content;
+  margin: 0 auto calc(-0.5em - 11px);
+}
+
+.sched-body {
+  min-height: 150px;
+  padding: 36px 16px 16px;
+  border: 3px solid #1b1530;
+  border-radius: 28px;
+  outline: 2px dashed #1b1530;
+  outline-offset: -9px;
+  color: #1b1530;
+}
+
+.sched-stream .sched-body {
+  background: #f8dfbc;
+}
+
+.sched-off .sched-body {
+  background: #dcd8f8;
+}
+
+.sched-body p {
+  margin: 0;
+}
+
+.sched-time {
+  font: 400 26px/1.3 Georgia, serif;
+  letter-spacing: 0.06em;
+}
+
+.sched-time i {
+  color: #5a2e14;
   font-size: 22px;
 }
 
-.schedule p {
+.sched-local {
+  color: #6b4a2e;
+  font-size: 13px;
+}
+
+.sched-series {
+  margin-top: 4px !important;
+  font: 400 19px/1.3 Georgia, serif;
+  text-decoration: underline;
+}
+
+.sched-topic {
+  font: italic 400 18px/1.3 Georgia, serif;
+}
+
+.sched-topic a {
+  color: #1b1530;
+  font-style: normal;
+  font-weight: 700;
+}
+
+/* Off-day panels: sprites around a phrase in one of the lettering presets. */
+.sched-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.sched-sprite {
+  width: 64px;
+  height: auto;
+}
+
+.sched-renai {
+  width: auto;
+  height: 110px;
+}
+
+.sched-flip {
+  transform: scaleX(-1);
+}
+
+.lettering-condensed {
+  font: 700 30px/1.05 Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+}
+
+.lettering-chunky {
+  font: 400 28px/1.1 "Lilita One", Impact, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lettering-wide {
+  font: 400 24px/1.3 Verdana, sans-serif;
+  letter-spacing: 0.1em;
+}
+
+.lettering-slab {
+  font: italic 700 22px/1.2 Georgia, serif;
+}
+
+.lettering-hand {
+  font: 400 30px/1.1 "Patrick Hand", "Comic Sans MS", cursive;
+}
+
+/* The next stream (or the live one) glows gold, and a sheep bobs on it. */
+.sched-card.is-next .sched-body,
+.sched-card.is-live .sched-body {
+  box-shadow: 0 0 0 3px var(--ezra-gold), 0 0 22px 6px rgba(243, 220, 174, 0.75);
+}
+
+.sched-bob {
+  position: absolute;
+  top: -22px;
+  right: 10px;
+  z-index: 2;
+  width: 56px;
+  animation: sched-bob 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes sched-bob {
+  from { transform: translateY(0) rotate(-4deg); }
+  to { transform: translateY(-10px) rotate(4deg); }
+}
+
+.sched-badge {
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid #1b1530;
+  border-radius: 3px;
+  background: var(--ezra-error);
+  color: #fff;
+  font: 700 12px/1.6 var(--ezra-ui);
+  letter-spacing: 0.08em;
+  text-shadow: none;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+/* Homepage teaser: the next stream, under Renai. */
+.next-stream {
+  display: block;
+  max-width: 340px;
+  margin: 0 auto;
+  color: #1b1530;
+  text-align: center;
+  text-decoration: none;
+}
+
+.next-stream .sched-tab {
+  font-size: 18px;
+}
+
+.next-stream .sched-body {
+  min-height: 0;
+  padding: 30px 12px 12px;
+}
+
+.next-stream .sched-time {
+  font-size: 20px;
+}
+
+.next-stream .sched-series {
+  font-size: 16px;
+}
+
+.next-stream .sched-topic {
   font-size: 15px;
 }
 
-.under-construction {
-  height: 14px;
-  margin: 12px 0;
-  border: 1px solid #000;
-  background: repeating-linear-gradient(-45deg, #f2c200 0 14px, #111 14px 28px);
+.next-stream:hover .sched-body,
+.next-stream:focus-visible .sched-body {
+  box-shadow: 0 0 0 3px var(--ezra-gold), 0 0 22px 6px rgba(243, 220, 174, 0.75);
 }
 
 /* Profile image: the two images' offsets and scales are hand-tuned. */
@@ -229,7 +469,8 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .profile-image-container.dissolving,
-  .profile-image-container.dissolving .profile-image {
+  .profile-image-container.dissolving .profile-image,
+  .sched-bob {
     animation: none;
   }
 }
@@ -266,9 +507,31 @@ body {
   .profile-section {
     width: 100%;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    height: 37vh;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  /* Centre the teaser on Renai's figure: the image is 35vh tall (0.766 aspect,
+     so 26.8vh wide), nudged 2rem right, with the figure 12.9% left of centre. */
+  .next-stream {
+    transform: translateX(calc(2rem - 3.46vh));
+  }
+
+  .sched-week {
+    grid-template-columns: 1fr;
+  }
+
+  .sched-heading {
+    font-size: 22px;
+  }
+
+  .sched-heading span {
+    font-size: 15px;
+    letter-spacing: 0.6em;
+    text-indent: 0.6em;
   }
 
   .profile-image-container {
@@ -340,12 +603,34 @@ body {
     position: sticky;
     top: 0;
     width: 40%;
-    height: 100vh;
+    height: calc(100vh - 56px); /* minus the site header, so Renai shows without scrolling */
+    display: flex;
+    flex-direction: column;
+    padding-top: 16px;
+  }
+
+  /* Centre the teaser on Renai's figure, not the image box: the figure sits
+     12.9% of the image's width left of its centre (the staff reaches right).
+     Shown width = 0.75 (scale) x min(box height x 0.766 aspect, column width);
+     the box is the column minus the header, the teaser and the gaps (~244px). */
+  .next-stream {
+    z-index: 2; /* above Renai's raised image box, so the link still takes clicks */
+    transform: translateX(calc(-0.0967 * min(0.766 * (100vh - 244px), 40vw)));
+  }
+
+  /* Raise Renai so the pressed image's halo sits 0.5em under the teaser. The
+     press image's box is h = min(box height, column width / 0.6548) tall,
+     scaled 0.85 and nudged up 1rem; its halo starts 2.37% down. Halo top =
+     50% - 0.4049h - 1rem, so lift by that minus 0.5em. Uses `translate`, not
+     `transform`, so the transition's jitter keyframes don't undo it. */
+  .profile-image-container {
+    translate: 0 calc(0.4049 * min(100%, 61.09vw - 15px) - 50% + 24px);
   }
 
   .profile-image-container {
+    flex: 1;
+    min-height: 0;
     width: 100%;
-    height: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -438,7 +723,13 @@ body {
     font-size: 1.1rem;
   }
 
-  .schedule {
-    margin-left: 24px;
+  /* Centered, but at least 24px from the left edge (.content has no left padding). */
+  .schedule,
+  .sched-week {
+    margin-left: max(24px, (100% - 900px) / 2);
+  }
+
+  .sched-week {
+    grid-template-columns: 1fr 1fr;
   }
 }
