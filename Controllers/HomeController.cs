@@ -17,9 +17,29 @@ public class HomeController : Controller
         _logger = logger;
     }
 
-    public IActionResult Index()
+    // The homepage, with the live or next stream in the teaser above Renai
+    // (hidden when nothing is scheduled).
+    public async Task<IActionResult> Index([FromServices] EzraDbContext db)
     {
-        return View();
+        var now = DateTime.UtcNow;
+        var (template, exceptions) = await LoadSchedule(db, now);
+        var next = ScheduleCalendar.Next(now, template, exceptions);
+        // "Thu" alone is ambiguous once the stream is a week or more away.
+        var showDate = next is not null && next.Date.DayNumber - ScheduleCalendar.Today(now).DayNumber >= 7;
+        return View(next is null ? null : new Teaser(next, next.IsLive(now), showDate));
+    }
+
+    public record Teaser(DatedCard Placed, bool IsLive, bool ShowDate);
+
+    // The template and the exceptions around this week: last week (a Saturday
+    // stream can run past midnight) to two weeks ahead, as far as Next looks.
+    private static async Task<(List<ScheduleDay>, List<ScheduleException>)> LoadSchedule(EzraDbContext db, DateTime now)
+    {
+        var sunday = ScheduleCalendar.WeekOf(ScheduleCalendar.Today(now));
+        var template = await db.ScheduleDays.AsNoTracking().ToListAsync();
+        var exceptions = await db.ScheduleExceptions.AsNoTracking()
+            .Where(e => e.Date > sunday.AddDays(-7) && e.Date < sunday.AddDays(14)).ToListAsync();
+        return (template, exceptions);
     }
 
     // The week shown: on a Sunday that's the week ahead, since a week is
@@ -32,10 +52,7 @@ public class HomeController : Controller
     {
         var now = DateTime.UtcNow;
         var sunday = ScheduleCalendar.WeekOf(ScheduleCalendar.Today(now));
-        var template = await db.ScheduleDays.AsNoTracking().ToListAsync();
-        // Last week too, for Next: a Saturday stream can run past midnight.
-        var exceptions = await db.ScheduleExceptions.AsNoTracking()
-            .Where(e => e.Date > sunday.AddDays(-7) && e.Date < sunday.AddDays(14)).ToListAsync();
+        var (template, exceptions) = await LoadSchedule(db, now);
         var days = ScheduleCalendar.Week(sunday, template, exceptions);
         var next = ScheduleCalendar.Next(now, template, exceptions);
         var panelIds = days.Select(d => d.Card?.OffPanelId).OfType<int>().ToList();
@@ -49,10 +66,7 @@ public class HomeController : Controller
     public async Task<IActionResult> NextStream([FromServices] EzraDbContext db)
     {
         var now = DateTime.UtcNow;
-        var sunday = ScheduleCalendar.WeekOf(ScheduleCalendar.Today(now));
-        var template = await db.ScheduleDays.AsNoTracking().ToListAsync();
-        var exceptions = await db.ScheduleExceptions.AsNoTracking()
-            .Where(e => e.Date > sunday.AddDays(-7) && e.Date < sunday.AddDays(14)).ToListAsync();
+        var (template, exceptions) = await LoadSchedule(db, now);
         var next = ScheduleCalendar.Next(now, template, exceptions);
         Response.Headers.CacheControl = "no-store";
         if (next is not { Card: { } card, StartUtc: { } start, EndUtc: { } end })

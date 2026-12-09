@@ -221,6 +221,12 @@ body {
   padding: 30px 12px 12px;
 }
 
+/* Smaller icons for the smaller time, so two fit on the line beside it. */
+.next-stream .sched-icon {
+  height: 36px;
+  max-width: 60px;
+}
+
 .next-stream .sched-time {
   font-size: 20px;
 }

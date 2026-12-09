@@ -1,19 +1,45 @@
-﻿@{
+﻿@using System.Globalization
+@using starfold_mobile.Controllers
+@model HomeController.Teaser?
+@{
     ViewData["Title"] = "The Starfold";
 }
 
 <div class="desktop-layout">
     <div class="profile-section">
-        @* STEP 0 MOCK: sample next stream; step 5 fills it from the schedule. *@
-        <a href="/schedule" class="next-stream sched-card sched-stream">
-            <span class="sched-tab sched-tab-stream">Next stream</span>
-            <div class="sched-body">
-                <p class="sched-time"><i class="fas fa-book-bible" aria-hidden="true"></i> Thu <time datetime="2026-12-11T00:00Z">18:00 CT</time></p>
-                <p class="sched-local">7:00 PM your time</p>
-                <p class="sched-series">Thinkology Podcast</p>
-                <p class="sched-topic"><em>Ecclesiology</em> with FedorableWill</p>
-            </div>
-        </a>
+        @* The live or next stream (none: no teaser). The whole card links to
+           /schedule, so the guest is plain text here (no link inside a link). *@
+        @if (Model is { Placed: { Card: { } card } placed })
+        {
+            var guest = !string.IsNullOrWhiteSpace(card.GuestName);
+            <a href="/schedule" class="next-stream sched-card sched-stream @(Model.IsLive ? "is-live" : null)">
+                <span class="sched-tab sched-tab-stream">@(Model.IsLive ? "Live now" : "Next stream")</span>
+                <div class="sched-body">
+                    <p class="sched-time">
+                        @if (card.Icon1Id is int icon1)
+                        {
+                            <img class="sched-icon" alt="" src="/schedule/img/@icon1" style="@card.Icon1Transform.Style()" />
+                        }
+                        @* Just the weekday, unless it's a week or more away (then "Thu" is ambiguous). *@
+                        @placed.Date.ToString(Model.ShowDate ? "ddd M/d" : "ddd", CultureInfo.InvariantCulture)
+                        <time datetime="@placed.StartUtc?.ToString("o")">@card.StartTime?.ToString("HH:mm", CultureInfo.InvariantCulture) CT</time>
+                        @if (card.Icon2Id is int icon2)
+                        {
+                            <img class="sched-icon" alt="" src="/schedule/img/@icon2" style="@card.Icon2Transform.Style()" />
+                        }
+                    </p>
+                    <p class="sched-local" data-local hidden></p>
+                    @if (!string.IsNullOrWhiteSpace(card.Series))
+                    {
+                        <p class="sched-series">@card.Series</p>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(card.Topic) || guest)
+                    {
+                        <p class="sched-topic">@string.Join(" with ", new[] { card.Topic, card.GuestName }.Where(s => !string.IsNullOrWhiteSpace(s)))</p>
+                    }
+                </div>
+            </a>
+        }
         <div class="profile-image-container">
             <img src="/images/profile-default.png" alt="Profile Image" class="profile-image profile-default">
             <img src="/images/profile-press.png" alt="Profile Image Pressed" class="profile-image profile-press">
