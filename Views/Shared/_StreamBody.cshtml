@@ -14,6 +14,7 @@
         <time datetime="@Model.StartUtc?.ToString("o")" data-time>@(card?.StartTime?.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture) is string t ? $"{t} CT" : "Time TBD")</time>
         <img class="sched-icon" data-icon="2" alt="" src="@Src(card?.Icon2Id)" hidden="@(card?.Icon2Id is null)" />
     </p>
+    <p class="sched-local" data-local hidden></p>
     <p class="sched-series" data-series hidden="@string.IsNullOrWhiteSpace(card?.Series)">@card?.Series</p>
     <p class="sched-topic" hidden="@(string.IsNullOrWhiteSpace(card?.Topic) && !guest)">
         <span data-topic>@card?.Topic</span><span data-guest-wrap hidden="@(!guest)"> with <a data-guest href="@(string.IsNullOrWhiteSpace(card?.GuestUrl) ? null : card!.GuestUrl)">@card?.GuestName</a></span>

@@ -177,3 +177,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }, { passive: false });
     });
 });
+
+// Schedule cards: under each Central start time, the same moment in the
+// visitor's own time (the <time> carries the UTC instant).
+document.querySelectorAll('[data-local]').forEach(function(line) {
+    const time = line.closest('.sched-body').querySelector('time[datetime]');
+    if (!time || !time.getAttribute('datetime')) return;
+    const local = new Date(time.getAttribute('datetime')).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    line.textContent = local + ' your time';
+    line.hidden = false;
+});

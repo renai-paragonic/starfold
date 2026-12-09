@@ -43,6 +43,8 @@
 
 .sched-card {
   position: relative;
+  display: flex;
+  flex-direction: column;
   isolation: isolate;
   text-align: center;
 }
@@ -58,6 +60,7 @@
 }
 
 .sched-body {
+  flex: 1;
   min-height: 150px;
   padding: 36px 16px 16px;
   border: 3px solid #1b1530;
@@ -67,7 +70,12 @@
   color: #1b1530;
 }
 
+/* Cards in a row share one height (see .sched-week), so the stream text
+   sits in the middle of the box, as the panels already do. */
 .sched-stream .sched-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   background: #f8dfbc;
 }
 
@@ -92,8 +100,8 @@
 /* Uploaded stream icons (Bible, game logo, guest avatar) beside the time. */
 .sched-icon {
   width: auto;
-  height: 34px;
-  max-width: 64px;
+  height: 54px;
+  max-width: 108px;
   object-fit: contain;
   vertical-align: middle;
 }
@@ -157,16 +165,6 @@
 
 .panel-text-over .sched-sprite {
   max-height: 80px;
-}
-
-/* Stand-ins used only by the step 0 mock (until step 4 replaces it). */
-.sched-renai {
-  width: auto;
-  height: 110px;
-}
-
-.sched-flip {
-  transform: scaleX(-1);
 }
 
 .lettering-condensed {
