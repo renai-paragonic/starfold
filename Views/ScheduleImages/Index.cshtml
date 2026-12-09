@@ -1,0 +1,42 @@
+@using starfold_mobile.Controllers
+@model List<ScheduleImagesController.Row>
+@{
+    Layout = "_EzraLayout";
+    ViewData["Title"] = "Schedule images";
+}
+<h1>Schedule images</h1>
+<p class="ezra-meta">Sprites for off-day panels, and icons, game logos and guest avatars for stream cards. PNG, JPG, GIF or WebP, up to 2 MB.</p>
+@if (TempData["Message"] is string message)
+{
+    <p class="ezra-notice" role="status">@message</p>
+}
+@if (ViewData["Error"] is string error)
+{
+    <p class="ezra-error" role="alert">@error</p>
+}
+<form asp-action="Upload" method="post" enctype="multipart/form-data" class="schedule-upload">
+    <label>Name <input type="text" name="name" value="@ViewData["Name"]" maxlength="@ScheduleImagesController.MaxNameLength" required /></label>
+    <label>Image <input type="file" name="file" accept="image/png,image/jpeg,image/gif,image/webp" required /></label>
+    <button type="submit" class="ezra-button">Upload</button>
+</form>
+@if (Model.Count == 0)
+{
+    <p class="ezra-meta">No images yet.</p>
+}
+else
+{
+    <ul class="schedule-images">
+        @foreach (var row in Model)
+        {
+            <li>
+                <img src="/schedule/img/@row.Id" alt="" loading="lazy" />
+                <span class="schedule-image-name">@row.Name</span>
+                <span class="ezra-meta">@row.ContentType[6..].ToUpperInvariant(), @(row.Bytes < 1024 * 1024 ? $"{row.Bytes / 1024.0:0} KB" : $"{row.Bytes / 1048576.0:0.0} MB")</span>
+                <form asp-action="Delete" asp-route-id="@row.Id" method="post"
+                      data-confirm="Delete “@row.Name”? Cards and panels that use it will show without it.">
+                    <button type="submit" class="ezra-danger">Delete</button>
+                </form>
+            </li>
+        }
+    </ul>
+}
