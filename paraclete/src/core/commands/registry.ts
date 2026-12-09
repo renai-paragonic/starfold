@@ -4,6 +4,7 @@ import { getCommand, recordUse } from '../../db/commands.js';
 import { MAX_MESSAGE_LENGTH, type ChatMessage, type Reply } from '../chat.js';
 import { builtins } from './builtins.js';
 import type { EzraDeps } from './ezra.js';
+import type { ScheduleDeps } from './schedule.js';
 import { allows, levelOf } from './permissions.js';
 import { render, type LiveData } from './templates.js';
 
@@ -40,6 +41,7 @@ export function createCommandHandler(deps: {
   live: LiveData;
   alerts: AlertDeps;
   ezra?: EzraDeps;
+  schedule?: ScheduleDeps;
   now?: () => number;
   random?: () => number;
 }) {
@@ -62,7 +64,15 @@ export function createCommandHandler(deps: {
 
     let text: string | null;
     if (builtin) {
-      text = builtin.run({ db: deps.db, msg, args, level, alerts: deps.alerts, ezra: deps.ezra });
+      text = await builtin.run({
+        db: deps.db,
+        msg,
+        args,
+        level,
+        alerts: deps.alerts,
+        ezra: deps.ezra,
+        schedule: deps.schedule,
+      });
     } else {
       const count = recordUse(deps.db, name);
       const target = args[0]?.replace(/^@/, '');

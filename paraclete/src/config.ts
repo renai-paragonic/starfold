@@ -13,6 +13,7 @@ const envSchema = z.object({
   MEDIA_DIR: z.string().min(1).default('./media'),
   EZRA_URL: z.url().default('https://renaiparagonic.live/ezra'),
   EZRA_DB_PATH: z.string().min(1).optional(),
+  STARFOLD_URL: z.url().default('https://renaiparagonic.live'),
 });
 
 export type Config = {
@@ -28,6 +29,7 @@ export type Config = {
   mediaDir: string;
   ezraUrl: string; // no trailing slash
   ezraDbPath: string; // read-only; defaults to dbPath (the shared file in production)
+  starfoldUrl: string; // where the bot fetches /schedule/next.json; no trailing slash
 };
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -49,5 +51,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     mediaDir: e.MEDIA_DIR,
     ezraUrl: e.EZRA_URL.replace(/\/+$/, ''),
     ezraDbPath: e.EZRA_DB_PATH ?? e.DB_PATH,
+    starfoldUrl: e.STARFOLD_URL.replace(/\/+$/, ''),
   };
 }

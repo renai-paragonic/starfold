@@ -23,6 +23,7 @@ describe('loadConfig', () => {
       mediaDir: './media',
       ezraUrl: 'https://renaiparagonic.live/ezra',
       ezraDbPath: './data/paraclete.db',
+      starfoldUrl: 'https://renaiparagonic.live',
     });
   });
 

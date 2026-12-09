@@ -14,6 +14,7 @@ import {
 import { ALERT_EVENTS, mediaKind, type Alert, type AlertDeps, type AlertEventType } from '../alerts/alerts.js';
 import type { ChatMessage } from '../chat.js';
 import { ezraBuiltins, type EzraDeps } from './ezra.js';
+import { scheduleBuiltins, type ScheduleDeps } from './schedule.js';
 import { EVENT_TYPES, type EventType } from '../events/handlers.js';
 import { allows, parsePermission, type Permission } from './permissions.js';
 
@@ -24,6 +25,7 @@ export type BuiltinContext = {
   level: Permission;
   alerts: AlertDeps;
   ezra: EzraDeps | undefined;
+  schedule: ScheduleDeps | undefined;
 };
 
 // usage and description are for the public commands page (Starfold's /bot),
@@ -33,7 +35,7 @@ export type Builtin = {
   cooldownS: number;
   usage: string;
   description: string;
-  run(ctx: BuiltinContext): string | null;
+  run(ctx: BuiltinContext): string | null | Promise<string | null>;
 };
 
 const NAME = /^[a-z0-9_]{1,32}$/;
@@ -329,4 +331,5 @@ export const builtins: Record<string, Builtin> = {
   },
 
   ...ezraBuiltins,
+  ...scheduleBuiltins,
 };

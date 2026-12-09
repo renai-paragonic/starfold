@@ -45,6 +45,8 @@ services:
       # The shared file: Paraclete's tables next to Ezra's, which it reads
       # (EZRA_DB_PATH unset, so it's this file too).
       DB_PATH: /data/starfold.db
+      # !schedule reads /schedule/next.json from Starfold over compose's network.
+      STARFOLD_URL: http://starfold:8080
     env_file: paraclete.env
     mem_limit: 256m
     logging:

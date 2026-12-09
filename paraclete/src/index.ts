@@ -43,7 +43,14 @@ const mediaExists = (name: string) => statSync(join(config.mediaDir, name), { th
 const ezraDb = openEzra(config.ezraDbPath, log);
 if (ezraDb) log.info({ path: config.ezraDbPath }, 'ezra connected (read-only)');
 const ezra = { db: ezraDb, url: config.ezraUrl, onError: (err: unknown) => log.error({ err }, 'ezra lookup failed') };
-const handleCommand = createCommandHandler({ db, live, alerts: { hub, mediaExists }, ezra });
+// The chat link is the public site's, from EZRA_URL; the fetch may go to
+// Starfold directly (its compose service name in production).
+const schedule = {
+  apiUrl: config.starfoldUrl,
+  pageUrl: new URL('/schedule', config.ezraUrl).href,
+  onError: (err: unknown) => log.error({ err }, 'schedule lookup failed'),
+};
+const handleCommand = createCommandHandler({ db, live, alerts: { hub, mediaExists }, ezra, schedule });
 const handleEvent = createEventHandler({ db, live });
 const handleAlert = createAlertHandler({ db, hub });
 const listener = startEventSub(
