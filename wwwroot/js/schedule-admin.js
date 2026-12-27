@@ -83,15 +83,21 @@ document.querySelectorAll('[data-day-form]').forEach((form) => {
 // Rotation and flips for an image slot (_ImageTransformFields.cshtml): shows
 // the angle and turns the preview image to match. Same order as
 // ImageTransform.Css(): the flip applies first, then the rotation. A turned
-// sprite is redrawn by turnSprite instead of turned with CSS.
+// sprite is redrawn by turnSprite instead of turned with CSS. Size (panel
+// sprites only) uses the scale property, which turnSprite leaves alone.
 document.querySelectorAll('[data-transform-for]').forEach((group) => {
     const preview = group.closest('.schedule-editor').querySelector('.schedule-preview');
     const img = preview.querySelector(group.dataset.transformFor);
     const [rotate, flipX, flipY] = group.querySelectorAll('input');
     const output = group.querySelector('output');
+    const size = group.querySelector('input[name$="Size"]');
 
     const update = () => {
         output.textContent = `${rotate.value}°`;
+        if (size) {
+            size.closest('label').querySelector('output').textContent = `${size.value}%`;
+            img.style.scale = +size.value < 100 ? `${size.value}%` : '';
+        }
         const parts = [];
         if (+rotate.value) parts.push(`rotate(${rotate.value}deg)`);
         if (flipX.checked || flipY.checked) parts.push(`scale(${flipX.checked ? -1 : 1}, ${flipY.checked ? -1 : 1})`);

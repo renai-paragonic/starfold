@@ -441,6 +441,10 @@ namespace starfold_mobile.Data.Migrations
                         .HasColumnType("INTEGER")
                         .HasColumnName("sprite1_rotate");
 
+                    b.Property<int>("Sprite1Size")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("sprite1_size");
+
                     b.Property<bool>("Sprite2FlipX")
                         .HasColumnType("INTEGER")
                         .HasColumnName("sprite2_flip_x");
@@ -457,6 +461,10 @@ namespace starfold_mobile.Data.Migrations
                         .HasColumnType("INTEGER")
                         .HasColumnName("sprite2_rotate");
 
+                    b.Property<int>("Sprite2Size")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("sprite2_size");
+
                     b.Property<bool>("Sprite3FlipX")
                         .HasColumnType("INTEGER")
                         .HasColumnName("sprite3_flip_x");
@@ -472,6 +480,10 @@ namespace starfold_mobile.Data.Migrations
                     b.Property<int>("Sprite3Rotate")
                         .HasColumnType("INTEGER")
                         .HasColumnName("sprite3_rotate");
+
+                    b.Property<int>("Sprite3Size")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("sprite3_size");
 
                     b.HasKey("Id");
 

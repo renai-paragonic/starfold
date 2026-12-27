@@ -28,22 +28,25 @@ public class ScheduleOffPanel
     public int? Sprite2Id { get; set; }
     public int? Sprite3Id { get; set; }
 
-    // Each sprite's rotation and flips (see ImageTransform).
+    // Each sprite's rotation, flips and size (see ImageTransform).
     public int Sprite1Rotate { get; set; }
     public bool Sprite1FlipX { get; set; }
     public bool Sprite1FlipY { get; set; }
+    public int Sprite1Size { get; set; } = ImageTransform.MaxSize;
     public int Sprite2Rotate { get; set; }
     public bool Sprite2FlipX { get; set; }
     public bool Sprite2FlipY { get; set; }
+    public int Sprite2Size { get; set; } = ImageTransform.MaxSize;
     public int Sprite3Rotate { get; set; }
     public bool Sprite3FlipX { get; set; }
     public bool Sprite3FlipY { get; set; }
+    public int Sprite3Size { get; set; } = ImageTransform.MaxSize;
 
     public int?[] SpriteIds => [Sprite1Id, Sprite2Id, Sprite3Id];
     [NotMapped] public ImageTransform[] SpriteTransforms =>
     [
-        new(Sprite1Rotate, Sprite1FlipX, Sprite1FlipY),
-        new(Sprite2Rotate, Sprite2FlipX, Sprite2FlipY),
-        new(Sprite3Rotate, Sprite3FlipX, Sprite3FlipY),
+        new(Sprite1Rotate, Sprite1FlipX, Sprite1FlipY, Sprite1Size),
+        new(Sprite2Rotate, Sprite2FlipX, Sprite2FlipY, Sprite2Size),
+        new(Sprite3Rotate, Sprite3FlipX, Sprite3FlipY, Sprite3Size),
     ];
 }

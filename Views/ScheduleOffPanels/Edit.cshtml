@@ -44,7 +44,7 @@
         @for (var i = 0; i < 3; i++)
         {
             var current = panel.SpriteIds[i];
-            var transform = new ImageTransformFields($"Sprite{i + 1}", $"img[data-slot=\"{i + 1}\"]", panel.SpriteTransforms[i]);
+            var transform = new ImageTransformFields($"Sprite{i + 1}", $"img[data-slot=\"{i + 1}\"]", panel.SpriteTransforms[i], Sizable: true);
             <label>@slotLabels[i]
                 <select name="Sprite@(i + 1)Id" data-slot="@(i + 1)">
                     <option value="">(none)</option>
