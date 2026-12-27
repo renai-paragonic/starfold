@@ -50,7 +50,9 @@ const schedule = {
   pageUrl: new URL('/schedule', config.ezraUrl).href,
   onError: (err: unknown) => log.error({ err }, 'schedule lookup failed'),
 };
-const handleCommand = createCommandHandler({ db, live, alerts: { hub, mediaExists }, ezra, schedule });
+// Starfold's public commands page (/bot), linked from !commands.
+const commandsPageUrl = new URL('/bot', config.ezraUrl).href;
+const handleCommand = createCommandHandler({ db, live, alerts: { hub, mediaExists }, ezra, schedule, commandsPageUrl });
 const handleEvent = createEventHandler({ db, live });
 const handleAlert = createAlertHandler({ db, hub });
 const listener = startEventSub(

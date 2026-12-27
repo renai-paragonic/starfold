@@ -26,6 +26,7 @@ export type BuiltinContext = {
   alerts: AlertDeps;
   ezra: EzraDeps | undefined;
   schedule: ScheduleDeps | undefined;
+  commandsPageUrl: string | undefined;
 };
 
 // usage and description are for the public commands page (Starfold's /bot),
@@ -316,8 +317,8 @@ export const builtins: Record<string, Builtin> = {
     permission: 'everyone',
     cooldownS: 5,
     usage: '!commands',
-    description: 'Lists the commands you can use.',
-    run({ db, level }) {
+    description: 'Lists the commands you can use, with a link to this page.',
+    run({ db, level, commandsPageUrl }) {
       const names = [
         ...Object.entries(builtins)
           .filter(([, b]) => allows(level, b.permission))
@@ -326,7 +327,8 @@ export const builtins: Record<string, Builtin> = {
           .filter((c) => c.enabled && allows(level, c.permission))
           .map((c) => c.name),
       ].sort();
-      return `Commands: ${names.map((n) => `!${n}`).join(' ')}`;
+      const list = `Commands: ${names.map((n) => `!${n}`).join(' ')}`;
+      return commandsPageUrl ? `${list} · Details: ${commandsPageUrl}` : list;
     },
   },
 

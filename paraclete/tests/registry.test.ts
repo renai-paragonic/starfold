@@ -179,4 +179,21 @@ describe('management builtins', () => {
       'Commands: !addcmd !alerts !commands !delalert !delcmd !deleventalert !editcmd !eventmsg !ezra !hello !latest !modonly !notes !ping !schedule !search !setalert !seteventalert !seteventmsg !strongs !tag !testalert',
     ]);
   });
+
+  it('links the commands page when it has one', async () => {
+    const handle = createCommandHandler({
+      db,
+      live,
+      alerts: { hub: createAlertHub(), mediaExists: () => true },
+      commandsPageUrl: 'https://example.test/bot',
+    });
+    const out: string[] = [];
+    await handle(
+      { id: 'm', text: '!commands', userId: 'u1', userLogin: 'l', userDisplayName: 'N', badges: VIEWER, channel: 'Streamer' },
+      (text) => out.push(text),
+    );
+    expect(out).toEqual([
+      'Commands: !commands !ezra !latest !notes !ping !schedule !search !strongs !tag · Details: https://example.test/bot',
+    ]);
+  });
 });

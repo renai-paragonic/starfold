@@ -42,6 +42,7 @@ export function createCommandHandler(deps: {
   alerts: AlertDeps;
   ezra?: EzraDeps;
   schedule?: ScheduleDeps;
+  commandsPageUrl?: string;
   now?: () => number;
   random?: () => number;
 }) {
@@ -72,6 +73,7 @@ export function createCommandHandler(deps: {
         alerts: deps.alerts,
         ezra: deps.ezra,
         schedule: deps.schedule,
+        commandsPageUrl: deps.commandsPageUrl,
       });
     } else {
       const count = recordUse(deps.db, name);
