@@ -540,8 +540,12 @@ body {
     background: #fff;
 }
 
-/* "Pop out preview" sits at the right, above the panes (desktop only). */
-.ezra-popout-tools { display: flex; justify-content: flex-end; }
+/* Above the panes: Save and its status at the left, "Pop out preview" at the
+   right (desktop only). */
+.ezra-popout-tools { display: flex; align-items: center; gap: 12px; }
+.ezra-popout-tools [data-popout-url] { margin-left: auto; }
+.ezra-save-status { color: var(--ezra-muted); font-size: 12px; }
+.ezra-save-status.is-error { color: var(--ezra-error); }
 
 /* The pop-out window's page: one Ezra window, filling the browser window. */
 .ezra-popout { margin: 8px; }
@@ -777,7 +781,7 @@ body {
 @media (max-width: 767px) {
     .ezra-tabs { display: flex; gap: 8px; }
     /* A phone opens a "window" as another tab; Write | Preview does that job. */
-    .ezra-popout-tools { display: none; }
+    .ezra-popout-tools [data-popout-url] { display: none; }
     .ezra-collect, .ezra-collect-icon { display: none; }
     .ezra-panes[data-mode="write"] .ezra-preview,
     .ezra-panes[data-mode="preview"] textarea { display: none; }

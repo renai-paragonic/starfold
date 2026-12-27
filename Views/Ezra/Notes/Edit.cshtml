@@ -50,8 +50,12 @@
         <button type="button" data-mode="write" aria-pressed="true">Write</button>
         <button type="button" data-mode="preview" aria-pressed="false">Preview</button>
     </div>
-    @* Desktop only; ezra.js shows it when the browser can keep the window updated. *@
+    @* Save keeps the page open (ezra.js saves in the background and shows it).
+       Pop out is desktop only; ezra.js shows it when the browser can keep the
+       window updated. *@
     <div class="ezra-popout-tools">
+        <button type="button" class="ezra-button" data-save-stay title="Save (Ctrl+S)" hidden>Save</button>
+        <span class="ezra-save-status" role="status"></span>
         <button type="button" class="ezra-button" data-popout-url="/ezra/collection" hidden>Pop out preview</button>
     </div>
     <div class="ezra-panes" data-mode="write">
@@ -59,7 +63,7 @@
         <div class="ezra-preview ezra-prose" aria-live="polite">@Html.Raw(NoteMarkdown.ToHtml(Model.BodyMd))</div>
     </div>
     <div class="ezra-actions">
-        <button type="submit" class="ezra-button">Save</button>
+        <button type="submit" class="ezra-button">Save &amp; Close</button>
         @if (Model.ReturnUrl is not null)
         {
             <input type="hidden" asp-for="ReturnUrl" />

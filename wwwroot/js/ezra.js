@@ -1,4 +1,4 @@
-// Ezra: confirm before delete, the tag merge's new-name box, the header search box, the editor's live preview, mobile Write/Preview toggle, the pop-out window and its collection of notes, and tag and references chip boxes.
+// Ezra: confirm before delete, the tag merge's new-name box, the header search box, the editor's live preview and its Save that keeps the page, mobile Write/Preview toggle, the pop-out window and its collection of notes, and tag and references chip boxes.
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('form[data-confirm]').forEach(form => {
         form.addEventListener('submit', e => {
@@ -84,6 +84,54 @@ document.addEventListener('DOMContentLoaded', () => {
             tabs.forEach(t => t.setAttribute('aria-pressed', String(t === tab)));
             if (tab.dataset.mode === 'preview') refresh();
         });
+    });
+
+    // Save (above the panes) saves without leaving the page: it posts the
+    // form with stay=true and gets back the note's id and edit URL, or the
+    // errors. A new note's first save turns the page into its editor.
+    // Ctrl+S (Cmd+S on a Mac) presses it instead of saving the web page.
+    const saveButton = editor.querySelector('[data-save-stay]');
+    const saveStatus = editor.querySelector('.ezra-save-status');
+    saveButton.hidden = false;
+    document.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 's') {
+            e.preventDefault();
+            if (!saveButton.disabled) saveButton.click();
+        }
+    });
+    saveButton.addEventListener('click', async () => {
+        saveButton.disabled = true;
+        saveStatus.classList.remove('is-error');
+        saveStatus.textContent = 'Saving…';
+        const data = new FormData(editor);
+        data.set('stay', 'true');
+        let result;
+        try {
+            const r = await fetch(editor.action, { method: 'POST', body: data });
+            // A redirect means the sign-in expired and we got the login page.
+            if (!r.redirected && (r.ok || r.status === 400)) result = await r.json();
+        } catch { /* reported below */ }
+        saveButton.disabled = false;
+        if (!result?.id) {
+            saveStatus.classList.add('is-error');
+            saveStatus.textContent = result?.errors
+                ? `Not saved: ${result.errors.join(' ')}`
+                : 'Not saved. Are you still signed in?';
+            return;
+        }
+        if (editor.getAttribute('action') !== result.editUrl) {
+            editor.action = result.editUrl;
+            history.replaceState(null, '', result.editUrl);
+            // The heading, the window bar and the tab title all say "New note".
+            const heading = editor.previousElementSibling;
+            if (heading?.tagName === 'H1') heading.textContent = 'Edit note';
+            const windowTitle = document.querySelector('.ezra-window-title');
+            if (windowTitle) windowTitle.textContent = 'Edit note';
+            document.title = document.title.replace('New note', 'Edit note');
+        }
+        saveStatus.textContent = `Saved ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+        // An open pop-out window refreshes this note's tab, as after a save.
+        channel?.postMessage({ seen: result.id, title: title.value });
     });
 
     const tagBox = editor.querySelector('.ezra-tags');

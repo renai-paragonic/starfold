@@ -361,11 +361,11 @@ public class NotesController(EzraDbContext db) : Controller
         }, null);
 
     [Authorize, HttpPost("notes/new")]
-    public async Task<IActionResult> New(NoteForm form)
+    public async Task<IActionResult> New(NoteForm form, bool stay = false)
     {
         var tags = CleanTags(form);
         var (refs, strongs) = await ParseRefs(form);
-        if (!ModelState.IsValid) return await EditorView(form, null);
+        if (!ModelState.IsValid) return stay ? NotSaved() : await EditorView(form, null);
         var now = DateTime.UtcNow;
         var note = new Note { CreatedAt = now };
         Apply(note, form, now);
@@ -373,6 +373,7 @@ public class NotesController(EzraDbContext db) : Controller
         SetRefs(note, refs, strongs);
         db.Notes.Add(note);
         await db.SaveChangesAsync();
+        if (stay) return Saved(note.Id);
         if (Url.IsLocalUrl(form.ReturnUrl)) return LocalRedirect(form.ReturnUrl);
         return RedirectToAction(nameof(Show), new { id = note.Id, slug = note.Slug });
     }
@@ -394,20 +395,30 @@ public class NotesController(EzraDbContext db) : Controller
     }
 
     [Authorize, HttpPost("notes/{id:int}/edit")]
-    public async Task<IActionResult> Edit(int id, NoteForm form)
+    public async Task<IActionResult> Edit(int id, NoteForm form, bool stay = false)
     {
         var note = await db.Notes.Include(n => n.Tags).Include(n => n.Refs).Include(n => n.Strongs).FirstOrDefaultAsync(n => n.Id == id);
         if (note is null) return NotFound();
         var tags = CleanTags(form);
         var (refs, strongs) = await ParseRefs(form);
-        if (!ModelState.IsValid) return await EditorView(form, id);
+        if (!ModelState.IsValid) return stay ? NotSaved() : await EditorView(form, id);
         Apply(note, form, DateTime.UtcNow);
         await SetTags(note, tags);
         SetRefs(note, refs, strongs);
         await db.SaveChangesAsync();
         await DeleteUnusedTags();
+        if (stay) return Saved(id);
+        // A new note saved with Save keeps the page it came from (see New).
+        if (Url.IsLocalUrl(form.ReturnUrl)) return LocalRedirect(form.ReturnUrl);
         return RedirectToAction(nameof(Show), new { id, slug = note.Slug });
     }
+
+    // The editor's Save button (ezra.js) posts stay=true and keeps the page
+    // open: it gets the note's edit URL, or the errors, instead of a page.
+    private JsonResult Saved(int id) => Json(new { id, editUrl = Url.Action(nameof(Edit), new { id }) });
+
+    private BadRequestObjectResult NotSaved() =>
+        BadRequest(new { errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage) });
 
     [Authorize, HttpPost("notes/{id:int}/delete")]
     public async Task<IActionResult> Delete(int id)
